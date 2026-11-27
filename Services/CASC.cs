@@ -17,6 +17,7 @@ namespace wow.tools.local.Services
         public static string BuildName = "";
         public static string FullBuildName = "";
         public static string CurrentProduct = "";
+        public static string FlavorFolder = "";
         public static bool IsOnline = false;
 
         public static HashSet<int> AvailableFDIDs = [];
@@ -126,7 +127,6 @@ namespace wow.tools.local.Services
 
             IsTACTSharpInit = true;
 
-
             CHashToFDID.Clear();
             CHashToSize.Clear();
             FDIDToCHashSet.Clear();
@@ -140,12 +140,20 @@ namespace wow.tools.local.Services
             InstallEntries.AddRange(buildInstance.Install.Entries);
             #endregion
 
+            FlavorFolder = "";
+
             if (buildInstance.Settings.BaseDir != null)
             {
                 LoadBuildInfo();
 
                 foreach (var build in AvailableBuilds)
                 {
+                    if(build.BuildConfig == buildInstance.Settings.BuildConfig)
+                    {
+                        FlavorFolder = build.Folder;
+                        break;
+                    }
+
                     if (!string.IsNullOrEmpty(build.KeyRing))
                     {
                         try

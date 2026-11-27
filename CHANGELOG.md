@@ -1,4 +1,5 @@
 0.10.0 (xx-11-2026)
+- Added WDB cache exploration pages for local creature/quest caches of the currently loaded product.
 - Added WoW Forever (Retail) to downloadable hotfix list (by @renanthera).
 - Added setting for specifying a proxy server for outgoing HTTP(S) requests (by @Dramacydal).
 - Added soundkit naming for RTPC/more spell sound types.
@@ -8,6 +9,7 @@
 - Updated DBDiffer library which also replaced Newtonsoft.Json with System.Text.Json/removed unused code.
 - Updated TACTSharp to pick up on fix for upstream TACT channel changes.
 - Updated TACT key metadata.
+- Updated WDB reading for 12.1.7/1.60.1.
 - Fixed automatic sound file naming not taking file type into consideration (.mp3s got named as .ogg).
 - Fixed DB2 flags/enums not always being loaded before DB2 tables were.
 - Fixed DB2 flags/enums not reloading on DBD cache clear.

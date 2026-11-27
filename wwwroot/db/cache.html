@@ -1,0 +1,306 @@
+﻿<!DOCTYPE html>
+<html data-bs-theme="dark">
+<head>
+    <title>WoW.tools - Cache explorer</title>
+    <meta property='og:type' content='website'>
+    <meta property='og:site_name' content='WoW.tools'>
+    <meta property='og:title' content='WoW.tools'>
+    <meta property='og:image' content='/img/cogw.png'>
+    <meta property='twitter:image' content='/img/cogw.png'>
+    <meta property='twitter:card' content='summary'>
+    <meta property='twitter:site' content='@Marlamin'>
+    <meta name='application-name' content='WoW.tools'>
+    <meta name='apple-mobile-web-app-title' content='WoW.tools'>
+    <meta name='theme-color' content='#343a40'>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <link rel="icon" type="image/png" href="/img/cogw.png" />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="/css/font-awesome.min.css" />
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <script src="/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Datatables -->
+    <link rel="stylesheet" type="text/css" href="/css/datatables.min.css" />
+    <script type="text/javascript" src="/js/datatables.min.js"></script>
+    <script src="/js/input.js" crossorigin="anonymous"></script>
+
+    <link href="/css/style.css" rel="stylesheet">
+    <script type="text/javascript" src="/js/main.js"></script>
+    <script type="text/javascript" src="/js/dbc.js"></script>
+    <script type="text/javascript" src="/js/tooltips.js"></script>
+    <script type="text/javascript" src="/js/meta.js"></script>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg" id="navbar"></nav>
+    <div class='container-fluid'>
+        <div class="row">
+            <div class="col-md-4">
+                <table class='table table-striped' id='cacheTable'>
+                    <thead><tr><th style='width: 100px'>ID</th><th>Name</th></tr>
+                </table>
+            </div>
+            <div class="col-md-8">
+                <div id="cache_preview" style="display: block;"></div>
+
+            </div>
+        </div>
+    </div>
+    <script type='text/javascript'>
+        var Elements = {};
+        var CacheType = "quest";
+        var build = "";
+
+        (async () => {
+            await loadMappings();
+            const response = await fetch("/casc/buildname");
+            build = await response.text();
+        })();
+
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has("type"))
+            CacheType = urlParams.get("type");
+
+        (function () {
+            loadCacheTable();    
+        }());
+
+        function loadCacheTable() {
+            var searchHash = location.hash.substr(1),
+                searchString = searchHash.substr(searchHash.indexOf('search=')).split('&')[0].split('=')[1];
+
+            if (searchString != undefined && searchString.length > 0) {
+                searchString = decodeURIComponent(searchString);
+            }
+
+            var page = (parseInt(searchHash.substr(searchHash.indexOf('page=')).split('&')[0].split('=')[1], 10) || 1) - 1;
+            var sortCol = searchHash.substr(searchHash.indexOf('sort=')).split('&')[0].split('=')[1];
+            if (!sortCol) {
+                sortCol = 0;
+            }
+
+            var sortDesc = searchHash.substr(searchHash.indexOf('desc=')).split('&')[0].split('=')[1];
+            if (!sortDesc) {
+                sortDesc = "asc";
+            }
+
+            Elements.table = new DataTable('#cacheTable', {
+                "processing": true,
+                "serverSide": true,
+                "search": { "search": searchString },
+                "ajax": "/wdb/cacheTable?type=" + CacheType,
+                "pageLength": 25,
+                "displayStart": page * 25,
+                "autoWidth": false,
+                "orderMulti": false,
+                "ordering": false,
+                "searching": true,
+                "order": [[sortCol, sortDesc]]
+            });
+
+            Elements.table.on('draw.dt', function () {
+                var currentSearch = encodeURIComponent(document.getElementById("dt-search-0").value);
+                var currentPage = Elements.table.page() + 1;
+
+                var sort = Elements.table.order();
+                var sortCol = sort[0][0];
+                var sortDir = sort[0][1];
+
+                var url = "search=" + currentSearch + "&page=" + currentPage + "&sort=" + sortCol + "&desc=" + sortDir;
+
+                window.location.hash = url;
+            });
+
+            document.getElementById('cacheTable').addEventListener('click', function (e) {
+                if (e.target.tagName === 'TD' && e.target.closest('tbody')) {
+                    var previewElement = document.getElementById("cache_preview");
+                    previewElement.innerHTML = "Loading..";
+
+                    var row = e.target.closest('tr');
+                    var data = Elements.table.row(row).data();
+                    loadDetailInfo(data[0])
+                        .then(returnedData => {
+                            renderCacheInfo(data[0], returnedData); // JSON data parsed by `response.json()` call
+                        });
+
+                    var selectedElements = document.querySelectorAll(".selected");
+                    selectedElements.forEach(function (el) {
+                        el.classList.remove("selected");
+                    });
+
+                    row.classList.add('selected');
+                }
+            });
+        }
+
+        async function loadDetailInfo(id) {
+            const response = await fetch("/wdb/cacheDetails?id=" + id + "&type=" + CacheType, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            return response.json();
+        }
+
+        function getTitleFieldName() {
+            switch (CacheType) {
+                case "quest":
+                    return "LogTitle";
+                case "creature":
+                    return "Name[0]";
+                default:
+                    return "";
+            }
+        }
+
+        function renderCacheInfo(id, info) {
+            let result = "";
+            let cacheInfo = info[0].Value;
+            result += "<h2>" + cacheInfo[getTitleFieldName()] + " ";
+
+            if (cacheInfo["Title"] != undefined && cacheInfo["Title"] != "") {
+                result += "<small>&lt;" + cacheInfo['Title'] + "&gt;</small>"
+            }
+
+            if (CacheType == "quest") {
+                result += " <a target='_BLANK' href='https://wowhead.com/quest=" + id + "' class='btn btn-sm align-middle btn-outline-primary'>Wowhead</a> ";
+                result += "<a target='_BLANK' href='https://wowdb.com/quests/" + id + "' class='btn btn-sm align-middle btn-outline-primary'>WoWDB</a>";
+            }
+
+            result += "</h2>";
+            result += "<table class='table table-sm table-striped table-hover' id='cacheInfoTable'></table></div>";
+
+            var previewElement = document.getElementById("cache_preview");
+            previewElement.innerHTML = result;
+
+            var cacheInfoTable = document.getElementById('cacheInfoTable');
+            Object.keys(cacheInfo).forEach(function (key) {
+                const val = cacheInfo[key];
+                if (val != "") {
+                    var row = cacheInfoTable.insertRow();
+                    var cell1 = row.insertCell(0);
+                    var cell2 = row.insertCell(1);
+                    cell1.style.width = "200px";
+                    cell1.textContent = key;
+                    cell2.innerHTML = richCacheValue(key, val, build);
+                }
+            });
+        }
+
+        function richCacheValue(field, columnValue, build) {
+            // TODO: Flags
+
+            var type = "none";
+            var fk = "";
+
+            if (field == "ContentTuningID") {
+                type = "fk";
+                fk = "ContentTuning::ID"
+            } else if (field == "AreaTableID") {
+                type = "fk";
+                fk = "AreaTable::ID";
+            } else if (field == "QuestInfoID") {
+                type = "fk";
+                fk = "QuestInfo::ID";
+            } else if (field == "RewardSpell") {
+                type = "spell";
+                fk = "Spell::ID";
+            } else if (field.includes("SpellID")) {
+                type = "spell";
+                fk = "Spell::ID";
+            } else if (field.startsWith("FactionID")) {
+                type = "fk";
+                fk = "Faction::ID";
+            } else if (field.startsWith("CurrencyID")) {
+                type = "fk";
+                fk = "CurrencyTypes::ID";
+            } else if (field.includes("ItemID")) {
+                type = "item";
+                fk = "Item::ID";
+            } else if (field.endsWith("SoundKitID")) {
+                type = "fk";
+                fk = "SoundKit::ID";
+            } else if (field.startsWith("CreatureDisplayInfoID")) {
+                type = "fk";
+                fk = "CreatureDisplayInfo::ID";
+            } else if (field == "CreatureType") {
+                type = "fk";
+                fk = "CreatureType::ID";
+            } else if (field == "CreatureFamily") {
+                type = "fk";
+                fk = "CreatureFamily::ID";
+            } else if (field == "CreatureDifficultyID") {
+                type = "fk";
+                fk = "CreatureDifficulty::ID";
+            } else if (field == "VignetteID") {
+                type = "fk";
+                fk = "Vignette::ID";
+            }
+
+            if (type == "fk") {
+                return "<a style='padding-top: 0px; padding-bottom: 0px; cursor: pointer; border-bottom: 1px dotted;' data-tooltip='fk' data-id='" + columnValue + "' data-fk='" + fk +
+                    "' data-build= '" + build + "' data-bs-toggle='modal' data-bs-target='#fkModal' onclick='openFKModal(" +
+                    columnValue + ", \"" + fk + "\", \"" +
+                    build + "\")'>" + columnValue +
+                    "</a>";
+            } else if (type == "spell") {
+                return "<a style='padding-top: 0px; padding-bottom: 0px; cursor: pointer; border-bottom: 1px dotted;' data-tooltip='spell' data-id='" +
+                    columnValue +
+                    "' data-bs-toggle='modal' data-bs-target='#fkModal' onclick='openFKModal(" +
+                    columnValue + ", \"" + fk + "\", \"" +
+                    build + "\")'>" + columnValue +
+                    "</a>";
+            } else if (type == "item") {
+                return "<a style='padding-top: 0px; padding-bottom: 0px; cursor: pointer; border-bottom: 1px dotted;' data-tooltip='item' data-id='" +
+                    columnValue +
+                    "' data-bs-toggle='modal' data-bs-target='#fkModal' onclick='openFKModal(" +
+                    columnValue + ", \"" + fk + "\", \"" +
+                    build + "\")'>" + columnValue +
+                    "</a>";
+            }
+
+            return columnValue;
+        }
+
+        function locationHashChanged(event) {
+            var searchHash = location.hash.substr(1),
+                searchString = searchHash.substr(searchHash.indexOf('search=')).split('&')[0].split('=')[1];
+
+            if (searchString != undefined && searchString.length > 0) {
+                searchString = decodeURIComponent(searchString);
+            }
+
+            var filterInput = document.querySelector("#quests_filter label input");
+            if (filterInput && filterInput.value != searchString) {
+                Elements.table.search(searchString).draw(false);
+            }
+
+            var page = (parseInt(searchHash.substr(searchHash.indexOf('page=')).split('&')[0].split('=')[1], 10) || 1) - 1;
+            if (Elements.table.page() != page) {
+                Elements.table.page(page).draw(false);
+            }
+
+            var sortCol = searchHash.substr(searchHash.indexOf('sort=')).split('&')[0].split('=')[1];
+            if (!sortCol) {
+                sortCol = 0;
+            }
+
+            var sortDesc = searchHash.substr(searchHash.indexOf('desc=')).split('&')[0].split('=')[1];
+            if (!sortDesc) {
+                sortDesc = "asc";
+            }
+
+            var curSort = Elements.table.order();
+            if (sortCol != curSort[0][0] || sortDesc != curSort[0][1]) {
+                Elements.table.order([sortCol, sortDesc]).draw(false);
+            }
+        }
+
+        window.onhashchange = locationHashChanged;
+    </script>
+</body>
+</html>

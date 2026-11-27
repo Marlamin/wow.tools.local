@@ -44,9 +44,21 @@ namespace wow.tools.local.Controllers
             return result;
         }
 
-        [Route("quests")]
-        [HttpGet]
-        public DataTablesResult QuestTable(int draw, int start, int length)
+        public string GetTitleByType(string type)
+        {
+            switch (type)
+            {
+                case "creature":
+                    return "Name[0]";
+                case "quest":
+                    return "LogTitle";
+                default:
+                    throw new Exception("Unknown type: " + type);
+            }
+        }
+
+        [Route("cacheTable")]
+        public DataTablesResult CacheTable(string type, int draw, int start, int length)
         {
             var result = new DataTablesResult()
             {
@@ -57,11 +69,32 @@ namespace wow.tools.local.Controllers
             if (SettingsManager.ReadOnly)
                 return result;
 
-            var questWDB = WDBReader.Read("C:\\World of Warcraft\\_ptr_\\Cache\\WDB\\enUS\\questcache.wdb", CASC.BuildName);
-            //var questWDB = WDBReader.Read("C:\\World of Warcraft\\_beta_\\Cache\\WDB\\enUS\\questcache.wdb", CASC.BuildName);
+            if (string.IsNullOrEmpty(SettingsManager.WoWFolder) || !Directory.Exists(SettingsManager.WoWFolder))
+                return result;
 
-            result.recordsFiltered = questWDB.entries.Count;
-            result.recordsTotal = questWDB.entries.Count;
+            var wdbPath = Path.Combine(SettingsManager.WoWFolder, CASC.FlavorFolder, "Cache", "WDB", "enUS", type + "cache.wdb");
+            if (!System.IO.File.Exists(wdbPath))
+                return result;
+
+            var wdbData = WDBReader.Read(wdbPath, CASC.BuildName);
+
+            result.recordsTotal = wdbData.entries.Count;
+
+            var results = wdbData.entries;
+            var fieldName = GetTitleByType(type);
+
+            if (Request.Query.TryGetValue("search[value]", out var searchString))
+            {
+              
+                if (int.TryParse(searchString, out var intValue))
+                {
+                    results = results.Where(x => x.Key == intValue).ToDictionary(x => x.Key, x => x.Value);
+                }
+                else
+                {
+                    results = results.Where(x => x.Value.ContainsKey(fieldName) && x.Value[fieldName].Contains(searchString!, StringComparison.OrdinalIgnoreCase)).ToDictionary(x => x.Key, x => x.Value);
+                }
+            }
 
             if (length == -1)
             {
@@ -69,34 +102,43 @@ namespace wow.tools.local.Controllers
                 length = 25;
             }
 
-            var results = questWDB.entries.OrderBy(x => x.Key).Skip(start).Take(length);
+            result.recordsFiltered = results.Count;
+
+            results = results.OrderBy(x => x.Key).Skip(start).Take(length).ToDictionary(x => x.Key, x => x.Value);
 
             foreach (var res in results)
             {
                 result.data.Add(
                 [
-                    res.Key.ToString(), // ID
-                    res.Value["LogTitle"], // Filename 
+                    res.Key.ToString(),
+                    res.Value[fieldName],
                 ]);
             }
 
             return result;
         }
 
-        [Route("quest")]
+
+        [Route("cacheDetails")]
         [HttpGet]
-        public string Quest(int id)
+        public string CacheDetail(string type, int id)
         {
             if (SettingsManager.ReadOnly)
                 return "";
 
-            var questWDB = WDBReader.Read("C:\\World of Warcraft\\_ptr_\\Cache\\WDB\\enUS\\questcache.wdb", CASC.BuildName);
-            //var questWDB = WDBReader.Read("C:\\World of Warcraft\\_beta_\\Cache\\WDB\\enUS\\questcache.wdb", CASC.BuildName);
+            if (string.IsNullOrEmpty(SettingsManager.WoWFolder) || !Directory.Exists(SettingsManager.WoWFolder))
+                return "";
+
+            var wdbPath = Path.Combine(SettingsManager.WoWFolder, CASC.FlavorFolder, "Cache", "WDB", "enUS", type + "cache.wdb");
+            if (!System.IO.File.Exists(wdbPath))
+                return "";
+
+            var wdbData = WDBReader.Read(wdbPath, CASC.BuildName);
 
             if (id == 0)
-                return JsonSerializer.Serialize(questWDB.entries, WTLJsonSettings.Options);
+                return JsonSerializer.Serialize(wdbData.entries, WTLJsonSettings.Options);
             else
-                return JsonSerializer.Serialize(questWDB.entries.Where(x => x.Key == id), WTLJsonSettings.Options);
+                return JsonSerializer.Serialize(wdbData.entries.Where(x => x.Key == id), WTLJsonSettings.Options);
         }
 
 
@@ -107,8 +149,11 @@ namespace wow.tools.local.Controllers
             if (SettingsManager.ReadOnly)
                 return "";
 
-            //var questWDB = WDBReader.Read("C:\\World of Warcraft\\_retail_\\Cache\\WDB\\enUS\\questcache.wdb", "11.2.7.64743");
-            var creatureWDB = WDBReader.Read("C:\\World of Warcraft\\_beta_\\Cache\\WDB\\enUS\\creaturecache.wdb", CASC.BuildName);
+            if (string.IsNullOrEmpty(SettingsManager.WoWFolder) || !Directory.Exists(SettingsManager.WoWFolder))
+                return "";
+
+            var wdbPath = Path.Combine(SettingsManager.WoWFolder, CASC.FlavorFolder, "Cache", "WDB", "enUS", "creaturecache.wdb");
+            var creatureWDB = WDBReader.Read(wdbPath, CASC.BuildName);
 
             if (format == "json")
             {
