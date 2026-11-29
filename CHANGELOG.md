@@ -1,3 +1,6 @@
+0.10.1 (xx-12-2026)
+- Updated hotfix build filtering to take partial versions instead of full patches/builds (e.g. "12.1.5" works now).
+
 0.10.0 (29-11-2026)
 - Added WDB cache exploration pages for local creature/quest caches of the currently loaded product.
 - Added WoW Forever (Retail) to downloadable hotfix list (by @renanthera).

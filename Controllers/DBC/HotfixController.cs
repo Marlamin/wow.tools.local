@@ -69,10 +69,23 @@ namespace wow.tools.local.Controllers
                 if (!string.IsNullOrWhiteSpace(buildFilter))
                 {
                     var splitBuild = buildFilter.Split('.');
-                    if (splitBuild.Length == 4 && int.TryParse(splitBuild[3], out var buildNumber))
+
+                    if (int.TryParse(buildFilter, out var buildInt))
+                    {
+                        conditions.Add("build = @build");
+                        parameters.Add(("@build", buildInt.ToString()));
+                    }
+                    else if (splitBuild.Length == 4 && int.TryParse(splitBuild[3], out var buildNumber))
                     {
                         conditions.Add("build = @build");
                         parameters.Add(("@build", buildNumber.ToString()));
+                    }
+                    else
+                    {
+                        // Get builds from partial build name
+                        var allBuilds = SQLiteDB.GetBuilds();
+                        var buildNumbers = allBuilds.Where(b => b.version.Contains(buildFilter, StringComparison.OrdinalIgnoreCase)).Select(b => b.build).ToArray();
+                        conditions.Add("build IN (" + string.Join(',', buildNumbers) + ")");
                     }
                 }
 
@@ -88,7 +101,7 @@ namespace wow.tools.local.Controllers
                     parameters.Add(("@firstdetected", $"%{firstSeenFilter}%"));
                 }
 
-                if (parameters.Count > 0)
+                if (conditions.Count > 0)
                 {
                     where = " WHERE ";
                     where += string.Join(" AND ", conditions);
