@@ -1,4 +1,4 @@
-0.10.0 (xx-11-2026)
+0.10.0 (29-11-2026)
 - Added WDB cache exploration pages for local creature/quest caches of the currently loaded product.
 - Added WoW Forever (Retail) to downloadable hotfix list (by @renanthera).
 - Added setting for specifying a proxy server for outgoing HTTP(S) requests (by @Dramacydal).
