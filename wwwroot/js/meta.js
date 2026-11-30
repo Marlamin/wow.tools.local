@@ -175,14 +175,18 @@ window.conditionalFKs.set("itembonus.Value[0]",
         ['itembonus.Type=11', 'scalingstatdistribution::ID'],
         ['itembonus.Type=12', 'treasure::ID'],
         ['itembonus.Type=13', 'scalingstatdistribution::ID'],
-
-
         ['itembonus.Type=19', 'azeritetierunlockset::ID'],
         ['itembonus.Type=23', 'itemeffect::ID'],
+        ['itembonus.Type=27', 'curve::ID'],
+        ['itembonus.Type=28', 'filedata::ID'],
         ['itembonus.Type=30', 'itemnamedescription::ID'],
         ['itembonus.Type=31', 'itemnamedescription::ID'],
         ['itembonus.Type=34', 'itembonuslistgroup::ID'],
         ['itembonus.Type=35', 'itemlimitcategory::ID'],
+        ['itembonus.Type=37', 'itemconversion::ID'],
+        ['itembonus.Type=48', 'curve::ID'],
+        ['itembonus.Type=49', 'itemscalingconfig::ID'],
+        ['itembonus.Type=50', 'itembonus::ID'],
     ]
 );
 
