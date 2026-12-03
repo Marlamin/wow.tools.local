@@ -1,7 +1,7 @@
 0.10.1 (xx-12-2026)
 - Added a few more conditional foreign keys for the ItemBonus table.
 - Added optional 'only' GET parameter to the "Export all DB2s as CSV" endpoint to only include those comma-separated DB2s.
-- Added doodad name prefixes for 12COR (12.2 World Core) and 13TI (13.0 Titan) models.
+- Added doodad name prefixes for 12COR, 12TI, 12DS and 13TI models.
 - Updated a few places that use SpellName.db2 (removed in 12.2) to use Spell.db2 for spell names instead.
 - Updated hotfix build filtering to take partial versions instead of full patches/builds (e.g. "12.1.5" works now).
 
