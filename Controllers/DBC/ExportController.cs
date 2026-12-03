@@ -130,11 +130,13 @@ namespace wow.tools.Local.Controllers
 
         [Route("all")]
         [HttpGet]
-        public async Task<ActionResult> ExportAllCSV(string? build, bool useHotfixes = false, bool newLinesInStrings = true, LocaleFlags locale = LocaleFlags.All_WoW)
+        public async Task<ActionResult> ExportAllCSV(string? build, string? only, bool useHotfixes = false, bool newLinesInStrings = true, LocaleFlags locale = LocaleFlags.All_WoW)
         {
             Console.WriteLine("Exporting all DBCs build " + build + " and locale " + locale);
             if (build == null)
                 build = CASC.BuildName;
+
+            string[]? onlyArray = only?.Split(',');
 
             using (var zip = new MemoryStream())
             {
@@ -145,6 +147,9 @@ namespace wow.tools.Local.Controllers
                         try
                         {
                             var cleanName = dbname.ToLower();
+
+                            if (onlyArray != null && !onlyArray.Contains(cleanName, StringComparer.OrdinalIgnoreCase))
+                                continue;
 
                             var storage = await GetStorage(cleanName, build, useHotfixes, locale);
 
