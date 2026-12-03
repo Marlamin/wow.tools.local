@@ -247,10 +247,14 @@
                                 }
                                 break;
                         }
-                        if (full.encryptedStatus == 2) {
+                        if (full.encryptedStatus == "EncryptedUnknownKey") {
                             content += " <i style=\"color: red\" title=\"File is encrypted with unknown key\" class=\"fa fa-lock\"></i>";
-                        } else if (full.encryptedStatus == 4) {
+                        } else if (full.encryptedStatus == "EncryptedMixed") {
                             content += " <i style=\"color: white\" title=\"Flagged as encrypted but isn't\" class=\"fa fa-unlock\"></i>";
+                        } else if(full.encryptedStatus == "EncryptedButNot") {
+                            content += " <i style=\"color: yellow\" title=\"Partially encrypted\" class=\"fa fa-unlock\"></i>";
+                        } else if (full.encryptedStatus == "EncryptedKnownKey") {
+                            content += " <i style=\"color: green\" title=\"Encrypted but available\" class=\"fa fa-unlock\"></i>";
                         }
                         return content;
                     }
