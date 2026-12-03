@@ -245,7 +245,10 @@ namespace wow.tools.local.Controllers
             if (itemEffectEntries.Count > 0)
             {
                 var spellDB = await dbcManager.GetOrLoad("Spell", CASC.BuildName);
-                var spellNameDB = await dbcManager.GetOrLoad("SpellName", CASC.BuildName);
+
+                IDBCDStorage? spellNameDB = null;
+                if (CASC.FileExists(1990283))
+                    spellNameDB = await dbcManager.GetOrLoad("SpellName", CASC.BuildName);
 
                 result.ItemEffects = new TTItemEffect[itemEffectEntries.Count];
                 for (var i = 0; i < itemEffectEntries.Count; i++)
@@ -255,19 +258,27 @@ namespace wow.tools.local.Controllers
                     var ttSpell = new TTSpell { SpellID = (int)itemEffectEntries[i]["SpellID"] };
                     if (spellDB.TryGetValue((int)itemEffectEntries[i]["SpellID"], out DBCDRow? spellRow) && spellRow != null)
                     {
+                        if(spellDB.AvailableColumns.Contains("Name_lang"))
+                        {
+                            var spellName = (string)spellRow["Name_lang"];
+                            if (!string.IsNullOrWhiteSpace(spellName))
+                                ttSpell.Name = spellName;
+                        }
+
                         var spellDescription = (string)spellRow["Description_lang"];
                         if (!string.IsNullOrWhiteSpace(spellDescription))
-                        {
                             ttSpell.Description = spellDescription;
-                        }
                     }
 
-                    if (spellNameDB.TryGetValue((int)itemEffectEntries[i]["SpellID"], out DBCDRow? spellNameRow) && spellNameRow != null)
+                    if(spellNameDB != null)
                     {
-                        var spellName = (string)spellNameRow["Name_lang"];
-                        if (!string.IsNullOrWhiteSpace(spellName))
+                        if (spellNameDB.TryGetValue((int)itemEffectEntries[i]["SpellID"], out DBCDRow? spellNameRow) && spellNameRow != null)
                         {
-                            ttSpell.Name = spellName;
+                            var spellName = (string)spellNameRow["Name_lang"];
+                            if (!string.IsNullOrWhiteSpace(spellName))
+                            {
+                                ttSpell.Name = spellName;
+                            }
                         }
                     }
 
@@ -344,8 +355,12 @@ namespace wow.tools.local.Controllers
             var result = new TTSpell();
             result.SpellID = spellID;
 
-            var spellNameDB = await dbcManager.GetOrLoad("SpellName", CASC.BuildName);
-            if (spellNameDB.TryGetValue(spellID, out DBCDRow? spellNameRow) && spellNameRow != null)
+
+            IDBCDStorage? spellNameDB = null;
+            if (CASC.FileExists(1990283))
+                spellNameDB = await dbcManager.GetOrLoad("SpellName", CASC.BuildName);
+
+            if (spellNameDB != null && spellNameDB.TryGetValue(spellID, out DBCDRow? spellNameRow) && spellNameRow != null)
             {
                 var spellName = (string)spellNameRow["Name_lang"];
                 if (!string.IsNullOrWhiteSpace(spellName))
@@ -358,6 +373,13 @@ namespace wow.tools.local.Controllers
             if (spellDB.TryGetValue(spellID, out var spellRow))
             {
                 var dataSupplier = new SpellDataSupplier(dbcManager, CASC.BuildName, level, difficulty, mapID);
+
+                if (spellDB.AvailableColumns.Contains("Name_lang"))
+                {
+                    var spellName = (string)spellRow["Name_lang"];
+                    if (!string.IsNullOrWhiteSpace(spellName))
+                        result.Name = spellName;
+                }
 
                 if ((string)spellRow["Description_lang"] != string.Empty)
                 {

@@ -293,10 +293,21 @@ namespace wow.tools.local.Services
 
         public string? SupplySpellName(int spellID)
         {
-            var spellNameDB = dbcManager.GetOrLoad("SpellName", build).Result;
-            if (spellNameDB.TryGetValue(spellID, out var spellNameRow))
+            if (CASC.FileExists(1990283))
             {
-                return (string)spellNameRow["Name_lang"];
+                var spellNameDB = dbcManager.GetOrLoad("SpellName", build).Result;
+                if (spellNameDB.TryGetValue(spellID, out var spellNameRow))
+                {
+                    return (string)spellNameRow["Name_lang"];
+                }
+            }
+            else
+            {
+                var spellDB = dbcManager.GetOrLoad("Spell", build).Result;
+                if (spellDB.TryGetValue(spellID, out var spellRow))
+                {
+                    return (string)spellRow["Name_lang"];
+                }
             }
 
             return null;
