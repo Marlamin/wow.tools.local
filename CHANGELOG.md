@@ -3,6 +3,7 @@
 - Added optional 'only' GET parameter to the "Export all DB2s as CSV" endpoint to only include those comma-separated DB2s.
 - Added doodad name prefixes for 12COR, 12TI, 12DS and 13TI models.
 - Added encryption status icons back to build diffs.
+- Added first naming templates for The Last Titan to the naming page.
 - Updated a few places that use SpellName.db2 (removed in 12.2) to use Spell.db2 for spell names instead.
 - Updated hotfix build filtering to take partial versions instead of full patches/builds (e.g. "12.1.5" works now).
 
