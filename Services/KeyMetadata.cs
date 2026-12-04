@@ -890,6 +890,9 @@
             KeyInfo.Add(0xDD9EA834C9585585, (8213, "WOW-67227patch12.0.7_XPTR", "Unknown housing decor (3x)"));
             KeyInfo.Add(0x7BF5FACE236254CD, (8214, "WOW-68209patch12.1.0_PTR", "Axolotl battle pet"));
             KeyInfo.Add(0x7BDD464D413AF047, (8215, "WOW-68209patch12.1.0_PTR", "Unknown battle pet"));
+            KeyInfo.Add(0x3FEFA927E05A10D8, (8217, "WOW-71269patch12.2.0_XPTR", "Unknown mounts (3x)"));
+            KeyInfo.Add(0x2657DDD2C6EAB071, (8218, "WOW-71269patch12.2.0_XPTR", "Unknown battle pets (2x)"));
+            KeyInfo.Add(0x62D0959330531A02, (8219, "WOW-71269patch12.2.0_XPTR", "Unknown item set(s)"));
             KeyInfo.Add(0x4F1CF1A7FBB50AEF, (8220, "WOW-66xxxpatch12.0.5_PTR", "Skyborne elf decor (5x)"));
             KeyInfo.Add(0x939A45AAB997ECED, (8222, "WOW-67xxxpatch5.5.4_Classic", "Scarlet Lady mount (China)"));
             KeyInfo.Add(0xCEDE3AC160A786BC, (8223, "WOW-68044patch3.80.1_ClassicTitan", "Pink Horse (China)"));
@@ -905,9 +908,13 @@
             KeyInfo.Add(0xD85BB012349CEC40, (8237, "WOW-68209patch12.1.0_PTR", "Skyborne mount"));
             KeyInfo.Add(0xB54F974DE5243D80, (8238, "WOW-68209patch12.1.0_PTR", "Lordaeron tabard"));
             KeyInfo.Add(0xF9E242FAE22E8307, (8239, "WOW-68209patch12.1.0_PTR", "Skyborne tabard"));
+            KeyInfo.Add(0x4BB73769B3582CEA, (8240, "WOW-71269patch12.2.0_XPTR", "Unknown cinematic"));
+            KeyInfo.Add(0x0383DF251DF78305, (8241, "WOW-71269patch12.2.0_XPTR", "Unknown cinematic"));
+            KeyInfo.Add(0x8EBFB7AD9674BB1F, (8242, "WOW-71269patch12.2.0_XPTR", "Unknown cinematic"));
             KeyInfo.Add(0x570ED145F83E8B7B, (8243, "WOW-67525patch12.0.7_XPTR", "Spring armor"));
             KeyInfo.Add(0x8033CEF7FDE556C9, (8244, "WOW-67525patch12.0.7_XPTR", "BabyFaerieDragon2 battle pet"));
             KeyInfo.Add(0x9D96EBE2096AE3EE, (8246, "WOW-67525patch12.0.7_XPTR", "StormCrowMount_Ink mount"));
+            KeyInfo.Add(0x5541530B1402088A, (8248, "WOW-71269patch12.2.0_XPTR", "Unknown item"));
             KeyInfo.Add(0x73B81E8FF6CF1FD4, (8249, "WOW-70630patch1.60.1_Retail", "Unknown icon"));
             KeyInfo.Add(0x4663B3747FE45B3F, (8254, "WOW-69594patch12.1.5_XPTR", "Orweyna vision cinematic"));
             KeyInfo.Add(0x698C227ECAE81223, (8255, "WOW-68317patch5.5.4_ClassicRetail", "Spring Panda mount"));
@@ -960,8 +967,11 @@
             KeyInfo.Add(0x593721D3B51882FF, (8304, "WOW-68943patch3.80.2_ClassicTitan", "Unknown model (CN)"));
             KeyInfo.Add(0x1E5C7237D1EA17C7, (8305, "WOW-68943patch3.80.2_ClassicTitan", "Unknown toy (CN)"));
             KeyInfo.Add(0xD3C81185FF9288C5, (8306, "WOW-69155patch5.5.4_ClassicRetail", "Visage of the Damned (CN)"));
+            KeyInfo.Add(0xA7A628A3C5DB9A32, (8307, "WOW-71269patch12.2.0_XPTR", "Unknown cutscene"));
+            KeyInfo.Add(0xBA3AFF6BBC50A7DE, (8308, "WOW-71269patch12.2.0_XPTR", "Unknown cutscene"));
             KeyInfo.Add(0x2B4AA57F9CD885F6, (8309, "WOW-69155patch5.5.4_ClassicRetail", "Tuskarr Hermit Crab (CN)"));
             KeyInfo.Add(0xC858831DCC1E875E, (8317, "WOW-70424patch12.1.7_PTR", "Unknown cutscene"));
+            KeyInfo.Add(0xED6AB03142E58670, (8318, "WOW-71269patch12.2.0_XPTR", "Unknown cutscene"));
             KeyInfo.Add(0x057DC814574BD5B6, (8321, "WOW-70630patch1.60.1_Retail", "Unknown battle pet"));
             KeyInfo.Add(0x46BCA0B39E7864FF, (8322, "WOW-69594patch12.1.5_XPTR", "Tidesage housing exterior/room/decor"));
             KeyInfo.Add(0xEB00B02AC6ADD077, (8323, "WOW-69594patch12.1.5_XPTR", "D&D Chest decor"));
@@ -988,6 +998,7 @@
             KeyInfo.Add(0xB83B85D7FADE4F73, (8344, "WOW-70630patch1.60.1_Retail", "Unknown toy"));
             KeyInfo.Add(0xDA0E7785727A0A65, (8345, "WOW-70630patch1.60.1_Retail", "Unknown item"));
             KeyInfo.Add(0xA7C8C4C5D242A816, (8347, "WOW-70630patch1.60.1_Retail", "Unknown icon"));
+            KeyInfo.Add(0x15D141915FB72D05, (8350, "WOW-71269patch12.2.0_XPTR", "Unknown item set(s)"));
             KeyInfo.Add(0x5EE5B3AF68885483, (8351, "WOW-70424patch12.1.7_PTR", "Unknown housing exterior(s)/room(s)"));
             KeyInfo.Add(0x42A3244EEEC79997, (8353, "WOW-70630patch1.60.1_Retail", "Unknown Faerie Dragon pet"));
             KeyInfo.Add(0x3146BA4C4ECDBFAB, (8356, "WOW-70630patch1.60.1_Retail", "Unknown character service"));
@@ -997,11 +1008,30 @@
             KeyInfo.Add(0xDE2683FE02FA1C1C, (8360, "WOW-70424patch12.1.7_PTR", "Unknown mount"));
             KeyInfo.Add(0xCF23F7D99DE0EF6D, (8361, "WOW-70424patch12.1.7_PTR", "Unknown mount"));
             KeyInfo.Add(0xE0D4C636DE128EF9, (8362, "WOW-70424patch12.1.7_PTR", "Unknown model"));
+            KeyInfo.Add(0x18EC839C8514C1C1, (8363, "WOW-71269patch12.2.0_XPTR", "Unknown mount"));
             KeyInfo.Add(0x6254B5F8923C7713, (8364, "WOW-70424patch12.1.7_PTR", "Unknown housing exterior/decor"));
             KeyInfo.Add(0x374D2EDD0B74D04C, (8365, "WOW-70424patch12.1.7_PTR", "Unknown housing exterior/decor"));
             KeyInfo.Add(0xCE85D44AAA89B1A5, (8366, "WOW-70630patch1.60.1_Retail", "Unknown Murloc pet"));
             KeyInfo.Add(0x4A65D29877A83715, (8367, "WOW-70630patch1.60.1_Retail", "Unknown Ancient Protector pet"));
             KeyInfo.Add(0x630ED39C028F266B, (8368, "WOW-70630patch1.60.1_Retail", "Unknown item set"));
+            KeyInfo.Add(0xF9D613DB3BB2672E, (8369, "WOW-71269patch12.2.0_XPTR", "Unknown quest"));
+            KeyInfo.Add(0xC5917FCDC98BC647, (8373, "WOW-71269patch12.2.0_XPTR", "Unknown battle pet"));
+            KeyInfo.Add(0x00897DE32149D378, (8374, "WOW-71269patch12.2.0_XPTR", "Unknown mount"));
+            KeyInfo.Add(0x8F230685B23A8FB3, (8375, "WOW-71269patch12.2.0_XPTR", "Unknown model"));
+            KeyInfo.Add(0x8B09F44C7A71481A, (8376, "WOW-71269patch12.2.0_XPTR", "Unknown model (Frostdrake?)"));
+            KeyInfo.Add(0x8691AD7A3BA84D22, (8377, "WOW-71269patch12.2.0_XPTR", "Unknown item set(s)"));
+            KeyInfo.Add(0xC1E8539909B581E9, (8383, "WOW-71269patch12.2.0_XPTR", "Unknown items"));
+            KeyInfo.Add(0xDC947B361DBC5FC5, (8384, "WOW-71269patch12.2.0_XPTR", "Unknown battle pet"));
+            KeyInfo.Add(0xC4C5C0CFB97E39CB, (8385, "WOW-71269patch12.2.0_XPTR", "Unknown item set(s)"));
+            KeyInfo.Add(0xAD8955DA87EC46E0, (8386, "WOW-71269patch12.2.0_XPTR", "Unknown files"));
+            KeyInfo.Add(0xA9B4E8E06C33A0C6, (8387, "WOW-71269patch12.2.0_XPTR", "Unknown mount"));
+            KeyInfo.Add(0xA1B99F8E1929BC2B, (8388, "WOW-71269patch12.2.0_XPTR", "Unknown mount"));
+            KeyInfo.Add(0xA0C2C495CCA3C35F, (8389, "WOW-71269patch12.2.0_XPTR", "Unknown item set"));
+            KeyInfo.Add(0x916A73BD934B219D, (8390, "WOW-71269patch12.2.0_XPTR", "Unknown battle pet"));
+            KeyInfo.Add(0xEEDD4F5ED6586120, (8391, "WOW-71269patch12.2.0_XPTR", "Unknown vehicle"));
+            KeyInfo.Add(0x442241C141D6033E, (8392, "WOW-71269patch12.2.0_XPTR", ""));
+            KeyInfo.Add(0x7C22F38E7A518D89, (8401, "WOW-71269patch12.2.0_XPTR", "Unknown model"));
+            KeyInfo.Add(0x0121D3EC75C93301, (8402, "WOW-71269patch12.2.0_XPTR", ""));
             // ID? FDC778C58B2FE080 Golden Ashened Cataclysm mount
         }
 
