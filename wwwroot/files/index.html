@@ -653,7 +653,9 @@
                     url += "&build=" + build;
                 }
 
-                window.location.hash = url;
+                if (location.hash.slice(1) !== url) {
+                    history.replaceState(null, '', '#' + url);
+                }
 
                 var popovers = document.querySelectorAll('.popover');
                 popovers.forEach(function(popover) {

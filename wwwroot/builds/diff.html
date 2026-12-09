@@ -384,7 +384,10 @@
                     }
                 });
 
-                window.location.hash = "#" + hashParams.join("&");
+                var newHashParams = hashParams.join("&");
+                if (location.hash.slice(1) !== newHashParams) {
+                    history.replaceState(null, '', '#' + newHashParams);
+                }
             });
         });
 
