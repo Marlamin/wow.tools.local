@@ -7,6 +7,7 @@
 - Updated a few places that use SpellName.db2 (removed in 12.2) to use Spell.db2 for spell names instead.
 - Updated hotfix build filtering to take partial versions instead of full patches/builds (e.g. "12.1.5" works now).
 - Updated TACT key metadata.
+- Fixed WDT diffs in build diffs not working or being run on _preload WDTs.
 
 0.10.0 (29-11-2026)
 - Added WDB cache exploration pages for local creature/quest caches of the currently loaded product.
