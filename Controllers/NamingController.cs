@@ -318,7 +318,7 @@ namespace wow.tools.local.Controllers
                                     if (entry.Value.TryGetValue("GameObjectDisplayID", out var displayID))
                                     {
                                         var displayIDButInt = uint.Parse(displayID);
-                                        if (entry.Value.TryGetValue("Name[0]", out var name) && !name.Contains(' ') && (name.Contains("10") || name.Contains("11")))
+                                        if (entry.Value.TryGetValue("Name[0]", out var name) && !name.Contains(' ') && (name.Length >= 2 && int.TryParse(name.AsSpan(0, 2), out _)))
                                         {
                                             goNames.TryAdd(displayIDButInt, name);
                                         }
@@ -350,7 +350,7 @@ namespace wow.tools.local.Controllers
                                         if (entry.Value.TryGetValue("GameObjectDisplayID", out var displayID))
                                         {
                                             var displayIDButInt = uint.Parse(displayID);
-                                            if (entry.Value.TryGetValue("Name[0]", out var name) && !name.Contains(' ') && (name.Contains("10") || name.Contains("11")))
+                                            if (entry.Value.TryGetValue("Name[0]", out var name) && !name.Contains(' ') && (name.Length >= 2 && int.TryParse(name.AsSpan(0, 2), out _)))
                                             {
                                                 goNames.TryAdd(displayIDButInt, name);
                                             }
