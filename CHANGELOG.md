@@ -7,6 +7,7 @@
 - Updated a few places that use SpellName.db2 (removed in 12.2) to use Spell.db2 for spell names instead.
 - Updated hotfix build filtering to take partial versions instead of full patches/builds (e.g. "12.1.5" works now).
 - Updated TACT key metadata.
+- Fixed TACT key page's more info layout/styling (by @Vaephera).
 - Fixed WDT diffs in build diffs not working or being run on _preload WDTs.
 - Fixed table sorting breaking after a few clicks on a few pages.
 
