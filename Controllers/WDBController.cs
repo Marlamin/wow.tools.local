@@ -118,6 +118,42 @@ namespace wow.tools.local.Controllers
             return result;
         }
 
+        [Route("export")]
+        public string Export(string type)
+        {
+            if (string.IsNullOrEmpty(SettingsManager.WoWFolder) || !Directory.Exists(SettingsManager.WoWFolder))
+                return "";
+
+            var wdbPath = Path.Combine(SettingsManager.WoWFolder, CASC.FlavorFolder, "Cache", "WDB", "enUS", type + "cache.wdb");
+            if (!System.IO.File.Exists(wdbPath))
+                return "";
+
+            var wdbData = WDBReader.Read(wdbPath, CASC.BuildName);
+
+            var results = wdbData.entries;
+            var fieldName = GetTitleByType(type);
+            var entries = new Dictionary<uint, string>();
+
+            foreach(var result in results)
+            {
+                entries.Add(result.Key, EscapeCSVString(result.Value[fieldName]));
+            }
+
+            return string.Join("\n", entries.OrderBy(x => x.Key).Select(x => x.Key + "," + x.Value));
+        }
+
+        private static string EscapeCSVString(string input)
+        {
+            if (input.Contains(',') || input.Contains('"') || input.Contains('\n'))
+            {
+                input = input.Replace("\"", "\"\"");
+                return "\"" + input + "\"";
+            }
+            else
+            {
+                return input;
+            }
+        }
 
         [Route("cacheDetails")]
         [HttpGet]
