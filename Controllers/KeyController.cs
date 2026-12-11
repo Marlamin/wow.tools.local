@@ -215,7 +215,7 @@ namespace wow.tools.local.Controllers
                 return output;
             }
             output += "<tr><td colspan='2'>File list</td></tr>";
-            output += "<tr><td colspan='2'><table class='table-bordered>";
+            output += "<tr><td colspan='2'><table class='table table-striped table-bordered'>";
             // DB2s first
             foreach (var file in files)
             {
