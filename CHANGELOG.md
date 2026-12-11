@@ -1,12 +1,14 @@
 0.10.1 (xx-12-2026)
 - Added a few more conditional foreign keys for the ItemBonus table.
 - Added optional 'only' GET parameter to the "Export all DB2s as CSV" endpoint to only include those comma-separated DB2s.
-- Added doodad name prefixes for 12COR, 12TI, 12DS and 13TI models.
+- Added doodad name prefixes for various Midnight/The Last Titan models.
 - Added encryption status icons back to build diffs.
 - Added first naming templates for The Last Titan to the naming page.
 - Updated a few places that use SpellName.db2 (removed in 12.2) to use Spell.db2 for spell names instead.
 - Updated hotfix build filtering to take partial versions instead of full patches/builds (e.g. "12.1.5" works now).
 - Updated TACT key metadata.
+- Fixed various issues with automated (model) naming.
+- Fixed model names for newer expansions not being read from gameobjectcache.wdb.
 - Fixed TACT key page's more info layout/styling (by @Vaephera).
 - Fixed WDT diffs in build diffs not working or being run on _preload WDTs.
 - Fixed table sorting breaking after a few clicks on a few pages.
