@@ -1066,6 +1066,17 @@ namespace wow.tools.local.Services
             return files;
         }
 
+        public static bool HasChildren(int fileDataID)
+        {
+            using (var cmd = dbConn.CreateCommand())
+            {
+                cmd.CommandText = "SELECT COUNT(*) FROM wow_rootfiles_links WHERE parent = @parent";
+                cmd.Parameters.AddWithValue("@parent", fileDataID);
+                var count = Convert.ToInt32(cmd.ExecuteScalar());
+                return count > 0;
+            }
+        }
+
         public static List<CASC.Version> GetFileVersions(int fileDataID)
         {
             var versions = new List<CASC.Version>();

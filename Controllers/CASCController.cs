@@ -24,10 +24,11 @@ namespace wow.tools.local.Controllers
 {
     [Route("casc/")]
     [ApiController]
-    public class CASCController(IDBCManager dbcManager, IDBCProvider dbcProvider) : Controller
+    public class CASCController(IDBCManager dbcManager, IDBCProvider dbcProvider, IDBDProvider dbdProvider) : Controller
     {
         private readonly DBCManager dbcManager = (DBCManager)dbcManager;
         private readonly DBCProvider dbcProvider = (DBCProvider)dbcProvider;
+        private readonly DBDProvider dbdProvider = (DBDProvider)dbdProvider;
         private static readonly Lock moreInfoInitLock = new Lock();
 
         [Route("fdid")]
@@ -1240,17 +1241,18 @@ namespace wow.tools.local.Controllers
 
             if (Listfile.Types.TryGetValue(filedataid, out string? type) && (type == "m2" || type == "wmo"))
             {
-                if (!Linker.existingParents.Contains(filedataid))
+                if (!SQLiteDB.HasChildren(filedataid))
                 {
+                    var linker = new Linker(dbcManager, dbdProvider, dbcProvider);
                     try
                     {
                         switch (value)
                         {
                             case "m2":
-                                Linker.LinkM2((uint)filedataid);
+                                linker.LinkM2((uint)filedataid);
                                 break;
                             case "wmo":
-                                Linker.LinkWMO((uint)filedataid);
+                                linker.LinkWMO((uint)filedataid);
                                 break;
                         }
                     }
@@ -1681,14 +1683,16 @@ namespace wow.tools.local.Controllers
             if (SettingsManager.ReadOnly)
                 return "";
 
+            var linker = new Linker(dbcManager, dbdProvider, dbcProvider);
+
             if (Listfile.Types.TryGetValue((int)fileDataID, out var fileType))
             {
                 if (fileType == "m2")
-                    Linker.LinkM2(fileDataID, true);
+                    linker.LinkM2(fileDataID, true);
                 else if (fileType == "wmo")
-                    Linker.LinkWMO(fileDataID, true);
+                    linker.LinkWMO(fileDataID, true);
                 else if (fileType == "wdt")
-                    Linker.LinkWDT((int)fileDataID, true);
+                    linker.LinkWDT((int)fileDataID, true);
             }
 
             return "";
@@ -1701,7 +1705,8 @@ namespace wow.tools.local.Controllers
             if (SettingsManager.ReadOnly)
                 return "";
 
-            Linker.Link(fullRun);
+            var linker = new Linker(dbcManager, dbdProvider, dbcProvider);
+            linker.Link(fullRun);
             return "";
         }
 
@@ -1713,7 +1718,6 @@ namespace wow.tools.local.Controllers
                 return "";
 
             SQLiteDB.ClearLinks();
-            Linker.existingParents.Clear();
             return "";
         }
 

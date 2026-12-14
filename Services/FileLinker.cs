@@ -1,22 +1,33 @@
-﻿using Microsoft.Data.Sqlite;
+﻿using DBCD;
+using DBCD.Providers;
+using Microsoft.Data.Sqlite;
+using wow.tools.local.Managers;
+using wow.tools.local.Providers;
 using WoWFormatLib.FileProviders;
 using WoWFormatLib.FileReaders;
 
 namespace wow.tools.local.Services
 {
-    public static class Linker
+    public class Linker
     {
+        private readonly DBCManager? dbcManager;
+        private readonly DBDProvider? dbdProvider;
+
         public struct LinkedFile
         {
             public uint fileDataID;
             public string linkType;
         }
 
-        private static readonly SqliteCommand insertCmd;
-        private static readonly SqliteCommand clearCmd;
-        public static HashSet<int> existingParents = [];
-        static Linker()
+        private readonly SqliteCommand insertCmd;
+        private readonly SqliteCommand clearCmd;
+        public HashSet<int> existingParents = [];
+
+        public Linker(IDBCManager dbcManager, IDBDProvider dbdProvider, IDBCProvider dbcProvider)
         {
+            this.dbcManager = (DBCManager)dbcManager;
+            this.dbdProvider = (DBDProvider)dbdProvider;
+
             insertCmd = new SqliteCommand("INSERT INTO wow_rootfiles_links VALUES (@parent, @child, @type)", SQLiteDB.dbConn);
             insertCmd.Parameters.AddWithValue("@parent", 0);
             insertCmd.Parameters.AddWithValue("@child", 0);
@@ -72,7 +83,7 @@ namespace wow.tools.local.Services
             }
         }
 
-        public static void LinkM2(uint fileDataID, bool forceRecheck = false, bool needTransaction = true)
+        public void LinkM2(uint fileDataID, bool forceRecheck = false, bool needTransaction = true)
         {
             if (!CASC.FileExists(fileDataID))
                 return;
@@ -191,7 +202,7 @@ namespace wow.tools.local.Services
             }
         }
 
-        public static void LinkWMO(uint fileDataID, bool forceRecheck = false, bool needTransaction = true)
+        public void LinkWMO(uint fileDataID, bool forceRecheck = false, bool needTransaction = true)
         {
             if (!CASC.FileExists(fileDataID))
                 return;
@@ -346,7 +357,7 @@ namespace wow.tools.local.Services
             }
         }
 
-        public static void LinkWDT(int wdtid, bool forceRecheck = false)
+        public void LinkWDT(int wdtid, bool forceRecheck = false)
         {
             SqliteTransaction? transaction = null;
 
@@ -502,26 +513,137 @@ namespace wow.tools.local.Services
                 transaction?.Dispose();
             }
         }
-        public static void LinkDB2()
+        public void LinkDB2()
         {
-            // MFD
-            // TFD
-            // CMD
-            // UiMapArtTile
-            // LightData (ColorGrading)
-            // CDI (TextureVariationFileDataID)
-            // TextureBlendSet / FullScreenEffect
-            // ManifestInterfaceData
-            // ItemAppearance (DefaultIconFileDataID)
-            // Map (WDTs & new WDT)
-            // SoundKit (OGGs)
-            // SpellChainEffects
-            // TerrainMaterial
-            // LiquidType
-            // WeatherXParticulate
+            if (dbdProvider == null || dbcManager == null)
+                throw new Exception("dbdProvider or dbcManager is null, cannot link DB2 files");
+
+            // bootleg fk search
+            var relationsToCol = dbdProvider.GetRelationsToColumn("FileData::ID", true);
+
+            Console.WriteLine("Got " + relationsToCol.Count + " relations to FileData::ID");
+
+            var existingDB2Refs = new Dictionary<int, HashSet<int>>();
+            var existingDB2Query = new SqliteCommand("SELECT parent, child FROM wow_rootfiles_links WHERE type = 'db2 ref'", SQLiteDB.dbConn);
+            using (var reader = existingDB2Query.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    var parent = reader.GetInt32(0);
+                    var child = reader.GetInt32(1);
+
+                    if (!existingDB2Refs.ContainsKey(parent))
+                        existingDB2Refs[parent] = new HashSet<int>();
+
+                    existingDB2Refs[parent].Add(child);
+                }
+            }
+
+            var db2transaction = SQLiteDB.dbConn.BeginTransaction();
+            insertCmd.Transaction = db2transaction;
+
+            foreach (var target in relationsToCol)
+            {
+                var split = target.Split("::");
+                if (split.Length != 2)
+                    continue;
+
+                var name = split[0];
+                var col = split[1];
+                var build = CASC.BuildName;
+                var useHotfixes = false;
+
+                IDBCDStorage storage;
+
+                var results = new List<int>();
+
+                try
+                {
+                    storage = dbcManager.GetOrLoad(name, build, useHotfixes).Result;
+                }
+                catch (Exception e)
+                {
+                    Console.WriteLine("Error loading DBC: " + e.Message);
+                    continue;
+                }
+
+                if (storage.Values.Count == 0)
+                    continue;
+
+                if (!storage.AvailableColumns.Contains(col))
+                {
+                    Console.WriteLine("Column " + col + " not found in DBC " + name);
+                    continue;
+                }
+
+                foreach (var row in storage.Values)
+                {
+                    var value = row[col];
+
+                    if (value is Array array)
+                    {
+                        foreach (var item in array)
+                        {
+                            try
+                            {
+                                var intVal = Convert.ToInt32(item);
+                                if (intVal > 0 && intVal != int.MaxValue)
+                                    results.Add(intVal);
+                            }
+                            catch (Exception e)
+                            {
+                                Console.WriteLine("Error converting value " + item.ToString() + " to int: " + e.Message);
+                                continue;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        try
+                        {
+                            var intVal = Convert.ToInt32(value);
+
+                            if (intVal > 0 && intVal != int.MaxValue)
+                                results.Add(intVal);
+                        }
+                        catch (Exception e)
+                        {
+                            Console.WriteLine("Error converting value " + value.ToString() + " to int: " + e.Message);
+                            continue;
+                        }
+                    }
+                }
+
+                if (!DBDManifest.DB2Map.TryGetValue(name, out var db2Manifest))
+                {
+                    Console.WriteLine("No DB2 mapping found for " + name);
+                    continue;
+                }
+
+                insertCmd.Parameters[0].Value = db2Manifest.db2FileDataID;
+
+                if (results.Count == 0)
+                    continue;
+
+                results = results.Distinct().ToList();
+                var existingChildren = existingDB2Refs.TryGetValue(db2Manifest.db2FileDataID, out HashSet<int>? existing) ? existing : new HashSet<int>();
+                results = results.Except(existingChildren).ToList();
+
+                if (results.Count == 0)
+                    continue;
+
+                Console.WriteLine("Inserting " + results.Count + " new DB2 references from " + name + "::" + col);
+
+                foreach (var result in results)
+                {
+                    InsertEntry(insertCmd, (uint)result, "db2 ref");
+                }
+            }
+
+            db2transaction.Commit();
         }
 
-        public static void Link(bool fullrun = false)
+        public void Link(bool fullrun = false)
         {
             #region M2
             if (!Listfile.TypeMap.TryGetValue("m2", out var m2ids))
@@ -602,8 +724,16 @@ namespace wow.tools.local.Services
 
             #region DB2
 
-            LinkDB2();
+            try
+            {
+                LinkDB2();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("Error linking DB2: " + e.Message + "\n" + e.StackTrace);
+            }
 
+            Console.WriteLine();
             #endregion
         }
     }
