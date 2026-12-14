@@ -7,6 +7,7 @@
 - Updated a few places that use SpellName.db2 (removed in 12.2) to use Spell.db2 for spell names instead.
 - Updated hotfix build filtering to take partial versions instead of full patches/builds (e.g. "12.1.5" works now).
 - Updated TACT key metadata.
+- Updated foreign key searching to work for unshipped but still used tables (e.g. FileData).
 - Fixed various issues with automated (model) naming.
 - Fixed model names for newer expansions not being read from gameobjectcache.wdb.
 - Fixed TACT key page's more info layout/styling (by @Vaephera).

@@ -44,85 +44,114 @@ namespace wow.tools.local.Controllers.DBC
             var result = new HeaderResult();
             try
             {
-                var storage = await dbcManager.GetOrLoad(name, build);
-
                 if (!dbdProvider.TryGetDefinition(name, out var definition))
-                {
                     throw new KeyNotFoundException("Definition for " + name);
-                }
 
                 result.headers = [];
                 result.fks = [];
                 result.comments = [];
                 result.unverifieds = [];
+                DBCD.IDBCDStorage? storage = null;
 
-                if (storage.Values.Count == 0)
+                try
                 {
-                    for (var j = 0; j < storage.AvailableColumns.Length; ++j)
+                    storage = await dbcManager.GetOrLoad(name, build);
+                }
+                catch (Exception e)
+                {
+                    result.error = e.Message;
+                }
+
+                if (storage == null)
+                {
+                    // if the table could not be loaded, we can still provide *some* (but possibly wrong) metadata
+                    foreach (var columnEntry in definition.columnDefinitions)
                     {
-                        var fieldName = storage.AvailableColumns[j];
+                        var fieldName = columnEntry.Key;
+                        var columnDef = columnEntry.Value;
+
                         result.headers.Add(fieldName);
 
-                        if (definition.columnDefinitions.TryGetValue(fieldName, out var columnDef))
-                        {
-                            if (!string.IsNullOrEmpty(columnDef.foreignTable))
-                                result.fks.Add(fieldName, columnDef.foreignTable + "::" + columnDef.foreignColumn);
+                        if (!string.IsNullOrEmpty(columnDef.foreignTable))
+                            result.fks.Add(fieldName, columnDef.foreignTable + "::" + columnDef.foreignColumn);
 
-                            if (columnDef.comment != null)
-                                result.comments.Add(fieldName, columnDef.comment);
+                        if (columnDef.comment != null)
+                            result.comments.Add(fieldName, columnDef.comment);
 
-                            if (!columnDef.verified)
-                                result.unverifieds.Add(fieldName);
-                        }
+                        if (!columnDef.verified)
+                            result.unverifieds.Add(fieldName);
                     }
                 }
                 else
                 {
-                    foreach (DBCDRow item in storage.Values)
+                    if (storage.Values.Count == 0)
                     {
                         for (var j = 0; j < storage.AvailableColumns.Length; ++j)
                         {
-                            string fieldName = storage.AvailableColumns[j];
-                            var field = item[fieldName];
+                            var fieldName = storage.AvailableColumns[j];
+                            result.headers.Add(fieldName);
 
-                            if (field is Array a)
+                            if (definition.columnDefinitions.TryGetValue(fieldName, out var columnDef))
                             {
-                                for (var i = 0; i < a.Length; i++)
+                                if (!string.IsNullOrEmpty(columnDef.foreignTable))
+                                    result.fks.Add(fieldName, columnDef.foreignTable + "::" + columnDef.foreignColumn);
+
+                                if (columnDef.comment != null)
+                                    result.comments.Add(fieldName, columnDef.comment);
+
+                                if (!columnDef.verified)
+                                    result.unverifieds.Add(fieldName);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        foreach (DBCDRow item in storage.Values)
+                        {
+                            for (var j = 0; j < storage.AvailableColumns.Length; ++j)
+                            {
+                                string fieldName = storage.AvailableColumns[j];
+                                var field = item[fieldName];
+
+                                if (field is Array a)
                                 {
-                                    result.headers.Add($"{fieldName}[{i}]");
+                                    for (var i = 0; i < a.Length; i++)
+                                    {
+                                        result.headers.Add($"{fieldName}[{i}]");
+
+                                        if (definition.columnDefinitions.TryGetValue(fieldName, out var columnDef))
+                                        {
+                                            if (!string.IsNullOrEmpty(columnDef.foreignTable))
+                                                result.fks.Add($"{fieldName}[{i}]", columnDef.foreignTable + "::" + columnDef.foreignColumn);
+
+                                            if (columnDef.comment != null)
+                                                result.comments.Add($"{fieldName}[{i}]", columnDef.comment);
+
+                                            if (!columnDef.verified)
+                                                result.unverifieds.Add($"{fieldName}[{i}]");
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    result.headers.Add(fieldName);
 
                                     if (definition.columnDefinitions.TryGetValue(fieldName, out var columnDef))
                                     {
                                         if (!string.IsNullOrEmpty(columnDef.foreignTable))
-                                            result.fks.Add($"{fieldName}[{i}]", columnDef.foreignTable + "::" + columnDef.foreignColumn);
+                                            result.fks.Add(fieldName, columnDef.foreignTable + "::" + columnDef.foreignColumn);
 
                                         if (columnDef.comment != null)
-                                            result.comments.Add($"{fieldName}[{i}]", columnDef.comment);
+                                            result.comments.Add(fieldName, columnDef.comment);
 
                                         if (!columnDef.verified)
-                                            result.unverifieds.Add($"{fieldName}[{i}]");
+                                            result.unverifieds.Add(fieldName);
                                     }
                                 }
                             }
-                            else
-                            {
-                                result.headers.Add(fieldName);
 
-                                if (definition.columnDefinitions.TryGetValue(fieldName, out var columnDef))
-                                {
-                                    if (!string.IsNullOrEmpty(columnDef.foreignTable))
-                                        result.fks.Add(fieldName, columnDef.foreignTable + "::" + columnDef.foreignColumn);
-
-                                    if (columnDef.comment != null)
-                                        result.comments.Add(fieldName, columnDef.comment);
-
-                                    if (!columnDef.verified)
-                                        result.unverifieds.Add(fieldName);
-                                }
-                            }
+                            break;
                         }
-
-                        break;
                     }
                 }
 
