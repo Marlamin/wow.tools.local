@@ -5,6 +5,7 @@
 - Added encryption status icons back to build diffs.
 - Added first naming templates for The Last Titan to the naming page.
 - Added DB2 support to file linker, after (re)linking FDIDs with DB2 refs should show the DB2s in the more info modal.
+- Added a few more sources for model to spell lookups for the manual model naming page.
 - Updated a few places that use SpellName.db2 (removed in 12.2) to use Spell.db2 for spell names instead.
 - Updated hotfix build filtering to take partial versions instead of full patches/builds (e.g. "12.1.5" works now).
 - Updated TACT key metadata.
