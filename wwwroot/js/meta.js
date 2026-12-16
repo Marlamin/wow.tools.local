@@ -755,7 +755,9 @@ window.conditionalFKs.set("questobjective.ObjectID",
 window.conditionalFKs.set("spellproceduraleffect.Value[0]",
     [
         ['spellproceduraleffect.Type=9', 'spellvisualkitareamodel::ID'],
+        ['spellproceduraleffect.Type=12', 'spellchaineffects::ID'],
         ['spellproceduraleffect.Type=26', 'spellchaineffects::ID'],
+        ['spellproceduraleffect.Type=27', 'weapontrail::ID'],
         ['spellproceduraleffect.Type=30', 'spellvisualcoloreffect::ID'],
     ]
 );
