@@ -98,53 +98,60 @@ namespace wow.tools.local.Controllers
                     return;
 
                 var chash = CASC.GetPreferredCKey(allCKeys);
-
-                var eKeys = CASC.GetEKeysByCKey(chash);
-                var eKey = eKeys[0];
-
-                if (localOnly)
-                {
-                    var i = eKey[0] ^ eKey[1] ^ eKey[2] ^ eKey[3] ^ eKey[4] ^ eKey[5] ^ eKey[6] ^ eKey[7] ^ eKey[8];
-                    var indexBucket = (i & 0xf) ^ (i >> 4);
-                    var targetIndex = CASCIndexInstances[(byte)indexBucket];
-
-                    var (archiveOffset, archiveSize, archiveIndex) = targetIndex.GetIndexInfo(eKey.ToArray());
-
-                    if (archiveIndex == -1)
-                        return;
-                }
-
-                if (uniqueOnly)
-                {
-                    var chashString = Convert.ToHexStringLower(chash);
-
-                    lock (chashLock)
-                    {
-                        if (seenCHashes.Contains(chashString))
-                            return;
-
-                        seenCHashes.Add(chashString);
-                    }
-                }
                 ulong fileSize = 0;
 
-                if (encodedSizes)
+                try
                 {
-                    lock (ekeyLock)
-                    {
-                        if (!ESpecCache.TryGetValue(Convert.ToHexStringLower(eKey), out var eSpecSize))
-                        {
-                            var eSpec = CASC.GetESpecByEKey(eKey);
-                            ESpecCache[Convert.ToHexStringLower(eKey)] = eSpec.encodedFileSize;
-                            eSpecSize = eSpec.encodedFileSize;
-                        }
+                    var eKeys = CASC.GetEKeysByCKey(chash);
+                    var eKey = eKeys[0];
 
-                        fileSize = eSpecSize;
+                    if (localOnly)
+                    {
+                        var i = eKey[0] ^ eKey[1] ^ eKey[2] ^ eKey[3] ^ eKey[4] ^ eKey[5] ^ eKey[6] ^ eKey[7] ^ eKey[8];
+                        var indexBucket = (i & 0xf) ^ (i >> 4);
+                        var targetIndex = CASCIndexInstances[(byte)indexBucket];
+
+                        var (archiveOffset, archiveSize, archiveIndex) = targetIndex.GetIndexInfo(eKey.ToArray());
+
+                        if (archiveIndex == -1)
+                            return;
+                    }
+
+                    if (uniqueOnly)
+                    {
+                        var chashString = Convert.ToHexStringLower(chash);
+
+                        lock (chashLock)
+                        {
+                            if (seenCHashes.Contains(chashString))
+                                return;
+
+                            seenCHashes.Add(chashString);
+                        }
+                    }
+
+                    if (encodedSizes)
+                    {
+                        lock (ekeyLock)
+                        {
+                            if (!ESpecCache.TryGetValue(Convert.ToHexStringLower(eKey), out var eSpecSize))
+                            {
+                                var eSpec = CASC.GetESpecByEKey(eKey);
+                                ESpecCache[Convert.ToHexStringLower(eKey)] = eSpec.encodedFileSize;
+                                eSpecSize = eSpec.encodedFileSize;
+                            }
+
+                            fileSize = eSpecSize;
+                        }
+                    }
+                    else
+                    {
+                        fileSize = eKeys.DecodedFileSize;
                     }
                 }
-                else
+                catch (Exception e)
                 {
-                    fileSize = eKeys.DecodedFileSize;
+                    Console.WriteLine("Failed to get EKeys for FDID " + fdid + " with CKey " + Convert.ToHexStringLower(chash) + ": " + e.Message);
                 }
 
                 if (groupType == "filetype")
