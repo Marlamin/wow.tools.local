@@ -637,7 +637,15 @@ namespace wow.tools.local.Controllers
                 Console.WriteLine("Finished naming " + selectedNamer);
             }
 
-            return string.Join('\n', Namer.GetNewFiles().OrderBy(x => x.Key).Select(x => x.Key + ";" + x.Value));
+            var newFiles = Namer.GetNewFiles();
+            // Remove any new files that are already in the listfile with that exact name
+            foreach (var newFile in newFiles.ToList())
+            {
+                if (Listfile.NameMap.TryGetValue(newFile.Key, out var currentName) && currentName.Equals(newFile.Value, StringComparison.Ordinal))
+                    newFiles.Remove(newFile.Key);
+            }
+
+            return string.Join('\n', newFiles.OrderBy(x => x.Key).Select(x => x.Key + ";" + x.Value));
         }
     }
 }
