@@ -69,6 +69,15 @@ namespace wow.tools.local.Controllers
                 { "filename", Listfile.NameMap.TryGetValue(fileDataID, out var filename) ? filename : "Unknown" },
                 { "type", Listfile.Types.TryGetValue(fileDataID, out var type) ? type : "Unknown" }
             };
+
+            var hasLookup = Listfile.LookupMap.TryGetValue(fileDataID, out var fileLookup);
+            if (hasLookup)
+            {
+                var jenkins = new TACTSharp.Jenkins96();
+                returnValues.Add("lookup", fileLookup.ToString());
+                returnValues.Add("lookupMatch", (jenkins.ComputeHash(returnValues["filename"], true) == fileLookup).ToString());
+            }
+
             return returnValues;
         }
 

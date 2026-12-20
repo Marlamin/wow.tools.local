@@ -1234,7 +1234,27 @@ namespace wow.tools.local.Controllers
                 foreach (var linkedFile in linkedParentFiles)
                 {
                     html += "<tr><td>" + linkedFile.linkType + "</td>";
-                    html += "<td><a style='padding-top: 0px; padding-bottom: 0px; cursor: pointer; border-bottom: 1px dotted;' data-bs-toggle='modal' data-bs-target='#moreInfoModal' data-tooltip='file' data-id='" + linkedFile.fileDataID + "' onclick='fillModal(" + linkedFile.fileDataID + ")'>" + linkedFile.fileDataID + "</a> <a style='padding-top: 0px; padding-bottom: 0px; cursor: pointer' onclick='fillModal(" + linkedFile.fileDataID + ")'><i class='fa fa-info-circle'></i></a></td><td>" + (Listfile.NameMap.TryGetValue((int)linkedFile.fileDataID, out var linkedFilename) ? linkedFilename : "unknown/" + linkedFile.fileDataID + ".unk") + "</td><td>" + (Listfile.Types.ContainsKey((int)linkedFile.fileDataID) ? Listfile.Types[(int)linkedFile.fileDataID] : "unk") + "</td></tr>";
+                    html += "<td><a style='padding-top: 0px; padding-bottom: 0px; cursor: pointer; border-bottom: 1px dotted;' data-bs-toggle='modal' data-bs-target='#moreInfoModal' data-tooltip='file' data-id='" + linkedFile.fileDataID + "' onclick='fillModal(" + linkedFile.fileDataID + ")'>" + linkedFile.fileDataID + "</a>";
+
+                    html += " <a style='padding-top: 0px; padding-bottom: 0px; cursor: pointer' onclick='fillModal(" + linkedFile.fileDataID + ")'><i class='fa fa-info-circle'></i></a></td>";
+
+                    html += "<td>" + (Listfile.NameMap.TryGetValue((int)linkedFile.fileDataID, out var linkedFilename) ? linkedFilename : "unknown/" + linkedFile.fileDataID + ".unk");
+                    
+                    if(Listfile.LookupMap.TryGetValue((int)linkedFile.fileDataID, out var linkedLookup))
+                    {
+                        var hasher = new TACTSharp.Jenkins96();
+                        if (Listfile.NameMap.TryGetValue((int)linkedFile.fileDataID, out var linkedLookupFilename) && !string.IsNullOrEmpty(linkedLookupFilename))
+                        {
+                            if (hasher.ComputeHash(linkedLookupFilename) == linkedLookup)
+                                html += " <i class='text-success fa fa-check' title='Lookup match'></i>";
+                            else
+                                html += " <i class='text-danger fa fa-cross' title='Lookup mismatch'></i>";
+                        }
+                    }
+
+                    html += "</td>";
+                    
+                    html += "<td>" + (Listfile.Types.ContainsKey((int)linkedFile.fileDataID) ? Listfile.Types[(int)linkedFile.fileDataID] : "unk") + "</td></tr>";
                 }
                 html += "</table></td></tr>";
             }

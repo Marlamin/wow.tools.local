@@ -6,7 +6,7 @@ document.addEventListener('mousemove', (e) => {
     tooltip2.call(this, e.target, e);
 });
 
-async function tooltip2(el, event){
+async function tooltip2(el, event, tooltipElement){
     if (document.getElementById("tooltipToggle")){
         if (!document.getElementById("tooltipToggle").checked){
             return;
@@ -22,7 +22,7 @@ async function tooltip2(el, event){
 
     const tooltipType = el.dataset.tooltip;
     const tooltipTargetValue = el.dataset.id;
-    let tooltipDiv = document.getElementById("wtTooltip");
+    let tooltipDiv = tooltipElement || document.getElementById("wtTooltip");
     let defaultTooltipHTML = "<div id='tooltip'><div class='tooltip-icon' style='display: none'></div><div class='tooltip-desc'>Generating tooltip..</div></div></div>";
     let needsRefresh = false;
 
@@ -123,14 +123,14 @@ function hideTooltip2(){
     return true;
 }
 
-function generateItemTooltip(id, tooltip) {
+function generateItemTooltip(id, tooltip, useHotfixes = false) {
     console.log("Generating item tooltip for " + id);
 
     const tooltipIcon = tooltip.querySelector(".tooltip-icon");
     const tooltipDesc = tooltip.querySelector(".tooltip-desc");
 
     Promise.all([
-        fetch("/dbc/tooltip/item/" + id),
+        fetch("/dbc/tooltip/item/" + id + "?useHotfixes=" + useHotfixes),
     ])
         .then(function (responses) {
             return Promise.all(responses.map(function (response) {
@@ -451,6 +451,18 @@ function generateFileTooltip(id, tooltip)
                 tooltipTable += "</td></tr>";
             } else {
                 tooltipTable += "<tr><td>Filename</td><td>Unknown</td></tr>";
+            }
+
+            if (calcData["lookup"] != null) {
+                tooltipTable += "<tr><td>Lookup</td><td>" + calcData["lookup"];
+
+                if (calcData["lookupMatch"] == "True") {
+                    tooltipTable += " <span class='text-success'> (match)</span>";
+                } else {
+                    tooltipTable += " <span class='text-danger'> (no match)</span>";
+                }
+
+                tooltipTable += "</td></tr>";
             }
 
             if (calcData["type"] != null && calcData["type"] == "blp"){
