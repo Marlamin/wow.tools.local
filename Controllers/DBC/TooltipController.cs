@@ -106,11 +106,11 @@ namespace wow.tools.local.Controllers
         }
 
         [HttpGet("item/{ItemID}")]
-        public async Task<IActionResult> GetItemTooltip(int itemID)
+        public async Task<IActionResult> GetItemTooltip(int itemID, bool useHotfixes = false)
         {
             var result = new TTItem();
 
-            var itemDB = await dbcManager.GetOrLoad("Item", CASC.BuildName);
+            var itemDB = await dbcManager.GetOrLoad("Item", CASC.BuildName, useHotfixes);
             if (!itemDB.TryGetValue(itemID, out DBCDRow? itemEntry) || itemEntry == null)
             {
                 return NotFound();
@@ -135,10 +135,10 @@ namespace wow.tools.local.Controllers
                 }
             }
 
-            var itemSparseDB = await dbcManager.GetOrLoad("ItemSparse", CASC.BuildName);
+            var itemSparseDB = await dbcManager.GetOrLoad("ItemSparse", CASC.BuildName, useHotfixes);
             if (!itemSparseDB.TryGetValue(itemID, out DBCDRow? itemSparseEntry) || itemSparseEntry == null)
             {
-                var itemSearchNameDB = await dbcManager.GetOrLoad("ItemSearchName", CASC.BuildName);
+                var itemSearchNameDB = await dbcManager.GetOrLoad("ItemSearchName", CASC.BuildName, useHotfixes);
                 if (!itemSearchNameDB.TryGetValue(itemID, out DBCDRow? itemSearchNameEntry) || itemSearchNameEntry == null)
                 {
                     result.Name = "Unknown Item";
@@ -219,12 +219,11 @@ namespace wow.tools.local.Controllers
                 var itemDamage = damageRecord[0].FieldAs<float[]>("Quality")[quality];
                 var dmgVariance = (float)itemSparseEntry["DmgVariance"];
 
-
                 // Use . as decimal separator
                 NumberFormatInfo nfi = new NumberFormatInfo();
                 nfi.NumberDecimalSeparator = ".";
                 result.MinDamage = Math.Floor(itemDamage * itemDelay * (1 - dmgVariance * 0.5)).ToString(nfi);
-                result.MaxDamage = Math.Floor(itemDamage * itemDelay * (1 + dmgVariance * 0.5)).ToString(nfi);
+                result.MaxDamage = Math.Round(itemDamage * itemDelay * (1 + dmgVariance * 0.5)).ToString(nfi);
                 result.Speed = itemDelay.ToString("F2", nfi);
                 result.DPS = itemDamage.ToString("F2", nfi);
             }
@@ -258,7 +257,7 @@ namespace wow.tools.local.Controllers
                     var ttSpell = new TTSpell { SpellID = (int)itemEffectEntries[i]["SpellID"] };
                     if (spellDB.TryGetValue((int)itemEffectEntries[i]["SpellID"], out DBCDRow? spellRow) && spellRow != null)
                     {
-                        if(spellDB.AvailableColumns.Contains("Name_lang"))
+                        if (spellDB.AvailableColumns.Contains("Name_lang"))
                         {
                             var spellName = (string)spellRow["Name_lang"];
                             if (!string.IsNullOrWhiteSpace(spellName))
@@ -270,7 +269,7 @@ namespace wow.tools.local.Controllers
                             ttSpell.Description = spellDescription;
                     }
 
-                    if(spellNameDB != null)
+                    if (spellNameDB != null)
                     {
                         if (spellNameDB.TryGetValue((int)itemEffectEntries[i]["SpellID"], out DBCDRow? spellNameRow) && spellNameRow != null)
                         {
