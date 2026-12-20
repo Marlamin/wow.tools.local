@@ -144,6 +144,7 @@
                         <form method="post" class="form" id="namingForm">
                             <div class="form-group">
                                 <a id='updateContentHashesButton' class='btn btn-primary btn-sm' onclick="updateContentHashes();" href="#"><i class='fa fa-refresh'></i> Update content hashes</a>
+                                <a id='consistencyCheck' class='btn btn-warning btn-sm' onclick="runConsistencyCheck();" href="#"><i class='fa fa-refresh'></i> Check model name consistency</a>
                             </div>
                             <div class="form-group">
                                 <label for="creatureCacheWDBFilename">creaturecache.wdb location override (creaturecache is used for creature model and creature voice over naming)</label>
@@ -615,6 +616,27 @@
             await fetch("/casc/updateContentHashes");
 
             button.innerHTML = "<i class='fa fa-refresh'></i> Update content hashes";
+        }
+
+        async function runConsistencyCheck() {
+            var button = document.getElementById("consistencyCheck");
+            button.innerHTML = "<i class='fa fa-spin fa-refresh'></i> Running, please wait!";
+
+            await fetch("/naming/checkM2Consistency");
+
+            fetch('/naming/getNewFiles', {
+                method: 'GET'
+            }).then(function (response) {
+                return response.text();
+            }).then(function (data) {
+                document.getElementById("result").innerHTML = data;
+                if (data.length < 3)
+                    resultTitle.innerHTML = "Results";
+                else
+                    resultTitle.innerHTML = "Result (" + (data.split('\n').length) + " names)";
+            });
+
+            button.innerHTML = "<i class='fa fa-refresh'></i> Check model name consistency";
         }
 
         (function () {

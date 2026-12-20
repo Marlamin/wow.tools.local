@@ -112,6 +112,14 @@ namespace wow.tools.local.Controllers
         }
 
         [HttpGet]
+        [Route("checkM2Consistency")]
+        public string CheckM2Consistency()
+        {
+            Namer.CheckM2Consistency();
+            return "";
+        }
+
+        [HttpGet]
         [Route("singleFile")]
         public string SingleFile(int id, string name)
         {
