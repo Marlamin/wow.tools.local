@@ -7,6 +7,7 @@ using wow.tools.local.Services;
 using wow.tools.local.Utils;
 using WoWFormatLib.FileReaders;
 using WoWNamingLib;
+using WoWNamingLib.Namers;
 
 namespace wow.tools.local.Controllers
 {
@@ -654,6 +655,77 @@ namespace wow.tools.local.Controllers
             }
 
             return string.Join('\n', newFiles.OrderBy(x => x.Key).Select(x => x.Key + ";" + x.Value));
+        }
+
+        [HttpGet]
+        [Route("suggestName")]
+        public string SuggestName(int id)
+        {
+            var baseName = "";
+            var folder = "";
+
+            // Figure out likely folder based on any verified shared textures
+            var childFiles = SQLiteDB.GetFilesByParent(id);
+            foreach (var childFile in childFiles)
+            {
+                if (childFile.linkType != "m2 texture" || !Listfile.IsVerifiedFile((int)childFile.fileDataID))
+                    continue;
+
+                // this exists given above call succeeded, no need to trygetval
+                var childFileName = Listfile.NameMap[(int)childFile.fileDataID];
+                folder = Path.GetDirectoryName(childFileName)!.Replace("\\", "/");
+            }
+
+            if (string.IsNullOrEmpty(folder))
+            {
+                // No folder yet, use non-placeholder shared texture names instead
+                foreach (var childFile in childFiles)
+                {
+                    if (childFile.linkType != "m2 texture" || Listfile.PlaceholderFiles.Contains((int)childFile.fileDataID) || !Listfile.NameMap.TryGetValue((int)childFile.fileDataID, out var childFileName))
+                        continue;
+
+                    folder = Path.GetDirectoryName(childFileName)!.Replace("\\", "/");
+                }
+            }
+
+            // Spell names
+            if (Model.spellNames.Count == 0)
+                Model.LoadSpellMap();
+
+            if (Model.spellNamesClean.TryGetValue((uint)id, out var spellNameClean))
+            {
+                baseName = Path.GetFileName(spellNameClean);
+
+                if (string.IsNullOrEmpty(folder))
+                    folder = "Spells/";
+            }
+
+            // If we have no better idea return current or generated name
+            if (string.IsNullOrEmpty(folder) || string.IsNullOrEmpty(baseName))
+            {
+                if (Listfile.NameMap.TryGetValue(id, out var currentFilename))
+                {
+                    if (string.IsNullOrEmpty(folder))
+                        folder = Path.GetDirectoryName(currentFilename)!.Replace("\\", "/");
+
+                    if (string.IsNullOrEmpty(baseName))
+                        baseName = Path.GetFileName(currentFilename);
+                }
+                else
+                {
+                    folder = "unknown/";
+
+                    if (Listfile.Types.TryGetValue(id, out var type))
+                        baseName = "unk_" + id + "." + type;
+                    else
+                        baseName = "unk_" + id + ".unk";
+                }
+            }
+
+            if (!folder.EndsWith('/'))
+                folder += '/';
+
+            return folder + baseName;
         }
     }
 }

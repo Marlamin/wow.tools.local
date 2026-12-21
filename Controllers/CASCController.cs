@@ -1287,11 +1287,6 @@ namespace wow.tools.local.Controllers
                     if (Model.spellNames.Count == 0)
                         Model.LoadSpellMap();
 
-                    if (Model.spellNamesClean.TryGetValue((uint)filedataid, out var spellNameClean))
-                    {
-                        html += "<tr><td><b>Generated name (spell)</b></td><td onclick='copyToClipboard(\"" + spellNameClean + "\")'>" + spellNameClean + "</td></tr>";
-                    }
-
                     if (Model.spellNames.TryGetValue((uint)filedataid, out var spellEntries))
                     {
                         html += "<tr><td colspan='2'><b>Spells using this model</b></td></tr>";

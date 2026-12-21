@@ -785,7 +785,19 @@ namespace wow.tools.local.Services
         {
             if (Types.TryGetValue(fileDataID, out var type))
                 return type;
+
             return "unk";
+        }
+
+        public static bool IsVerifiedFile(int fileDataID)
+        {
+            if (LookupMap.TryGetValue(fileDataID, out var lookup) && NameMap.TryGetValue(fileDataID, out var name))
+            {
+                var hasher = new Jenkins96();
+                return hasher.ComputeHash(name) == lookup;
+            }
+
+            return false;
         }
     }
 }

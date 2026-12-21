@@ -511,11 +511,13 @@
         const result = document.getElementById("result");
         const resultTitle = document.getElementById("resultTitle");
         const collapsableResult = document.getElementById("collapsableResult");
+        const filenameInput = document.getElementById("filename");
 
         var Elements = {
             table: null,
             currentID: 0,
-            currentMode: "info"
+            currentMode: "info",
+            autoSuggest: true
         };
 
         var lastName = "";
@@ -530,24 +532,22 @@
                 collapsableResult.classList.add("collapsed");
                 collapseResultsIcon.classList.add("fa-expand");
                 collapseResultsIcon.classList.remove("fa-window-minimize");
-
             }
         }
 
         function setPrefix(name) {
             if (Elements.currentMode == "info") {
-                document.getElementById("filename").value = name;
+                filenameInput.value = name;
             } else {
-                document.getElementById("filename").value = "models/" + name + "Unknown_{id}.m2";
+                filenameInput.value = "models/" + name + "Unknown_{id}.m2";
             }
         }
 
         function setNameTemplate(name) {
-            document.getElementById("filename").value = name.replace("{id}", Elements.currentID);
+            filenameInput.value = name.replace("{id}", Elements.currentID);
         }
 
         function setSuffix(suffix) {
-            var filenameInput = document.getElementById("filename");
             var name = filenameInput.value;
 
             if (!name.endsWith(suffix)) {
@@ -559,7 +559,6 @@
         }
 
         function loadLastName() {
-            var filenameInput = document.getElementById("filename");
             filenameInput.value = lastName;
         }
 
@@ -893,11 +892,16 @@
                 fetch("/casc/moreInfo?filedataid=" + id)
                     .then(response => response.text())
                     .then(data => {
-                        var filenameInput = document.getElementById("filename");
-                        filenameInput.value = name;
+                  
 
                         var modelInfo = document.getElementById("modelInfo");
                         modelInfo.innerHTML = data;
+
+                        if (Elements.autoSuggest) {
+                            suggestName(id);
+                        } else {
+                            filenameInput.value = name;
+                        }
                     });
             }
 
@@ -923,8 +927,7 @@
                 });
             });
 
-            document.getElementById("filename").oninput = function () {
-                var filenameInput = document.getElementById("filename");
+            filenameInput.oninput = function () {
                 var name = filenameInput.value;
                 document.getElementById("nameButton").disabled = false;
 
@@ -964,7 +967,6 @@
             }
 
             document.getElementById("nameButton").onclick = function () {
-                var filenameInput = document.getElementById("filename");
                 var name = filenameInput.value;
                 lastName = name;
                 if (name) {
@@ -988,8 +990,7 @@
             }
 
             document.getElementById("massNameButton").onclick = function () {
-                var templateInput = document.getElementById("filename");
-                var template = templateInput.value;
+                var template = filenameInput.value;
                 var searchValue = document.getElementById("dt-search-0").value;
 
                 if (template) {
@@ -1076,6 +1077,23 @@
 
         function copyToClipboard(string) {
             navigator.clipboard.writeText(string);
+        }
+
+        function suggestName(id) {
+            filenameInput.disabled = true;
+
+            fetch('/naming/suggestName?id=' + id, {
+                method: 'GET'
+            }).then(function (response) {
+                return response.text();
+            }).then(function(data) {
+                filenameInput.disabled = false;
+
+                if (data == "")
+                    return;
+                
+                filenameInput.value = data;
+            });
         }
     </script>
     <style type="text/css">
