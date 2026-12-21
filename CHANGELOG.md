@@ -8,11 +8,13 @@
 - Added a few more sources for model to spell lookups for the manual model naming page.
 - Added lookup correctness indicators to the parent file table in the more info modal and in file tooltips.
 - Added button to file naming page to check model name consistency (suggests 'fixed' names, more info in console).
+- Added ADT minimap preview to file tooltips for ADTs.
 - Updated a few places that use SpellName.db2 (removed in 12.2) to use Spell.db2 for spell names instead.
 - Updated hotfix build filtering to take partial versions instead of full patches/builds (e.g. "12.1.5" works now).
 - Updated TACT key metadata.
 - Updated foreign key searching to work for unshipped but still used tables (e.g. FileData).
 - Updated automatic file naming to not list filenames that already match the current listfile.
+- Fixed file tooltips being jumpy sometimes.
 - Fixed various issues with automated (model) naming.
 - Fixed model names for newer expansions not being read from gameobjectcache.wdb.
 - Fixed TACT key page's more info layout/styling (by @Vaephera).

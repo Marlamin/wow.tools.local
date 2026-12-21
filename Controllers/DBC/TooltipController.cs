@@ -78,6 +78,22 @@ namespace wow.tools.local.Controllers
                 returnValues.Add("lookupMatch", (jenkins.ComputeHash(returnValues["filename"], true) == fileLookup).ToString());
             }
 
+            if(type == "adt" && !string.IsNullOrEmpty(filename))
+            {
+                var baseName = Path.GetFileNameWithoutExtension(filename);
+                var splitName = baseName.Split('_');
+
+                var yCoord = splitName[^1];
+                var xCoord = splitName[^2];
+                var mapname = string.Join("_", splitName[..^2]);
+                
+                var minimapName = "World/Minimaps/" + mapname + "/map" + xCoord + "_" + yCoord + ".blp";
+
+                var minimapFileDataID = Listfile.NameMap.FirstOrDefault(x => x.Value.Equals(minimapName, StringComparison.OrdinalIgnoreCase)).Key;
+                if(CASC.FileExists((uint)minimapFileDataID))
+                    returnValues.Add("textureFDID", minimapFileDataID.ToString());
+            }
+
             return returnValues;
         }
 

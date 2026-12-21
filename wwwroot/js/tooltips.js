@@ -32,6 +32,7 @@ async function tooltip2(el, event, tooltipElement){
         tooltipDiv.dataset.type = tooltipType;
         tooltipDiv.dataset.id = tooltipTargetValue;
         tooltipDiv.innerHTML = defaultTooltipHTML;
+        tooltipDiv.style.pointerEvents = "none";
         tooltipDiv.style.position = "absolute";
         tooltipDiv.style.top = event.pageY + "px";
 
@@ -110,12 +111,6 @@ async function tooltip2(el, event, tooltipElement){
 }
 
 function hideTooltip2(){
-    if (document.getElementById("keepTooltips")){
-        if (document.getElementById("keepTooltips").checked){
-            return;
-        }
-    }
-
     if (document.getElementById("wtTooltip")){
         document.getElementById("wtTooltip").style.display = "none";
     }
@@ -444,11 +439,7 @@ function generateFileTooltip(id, tooltip)
 
             let tooltipTable = "<table class='tooltip-table'><tr><td colspan='2'><h2 class='q2'>FileDataID " + calcData["fileDataID"] + "</h2></td></tr>";
             if (calcData["filename"] != null){
-                tooltipTable += "<tr><td>Filename</td><td>" + calcData["filename"];
-                //if (calcData["isOfficialFilename"] == true){
-                //    tooltipTable += " <img src='/img/blizz.png'>";
-                //}
-                tooltipTable += "</td></tr>";
+                tooltipTable += "<tr><td>Filename</td><td>" + calcData["filename"] + "</td></tr>";
             } else {
                 tooltipTable += "<tr><td>Filename</td><td>Unknown</td></tr>";
             }
@@ -467,6 +458,10 @@ function generateFileTooltip(id, tooltip)
 
             if (calcData["type"] != null && calcData["type"] == "blp"){
                 tooltipTable += "<tr><td colspan='2'><img class='tooltip-preview' src='/casc/blp2png?filedataid=" + calcData["fileDataID"] + "'></td></tr>";
+            }
+
+            if (calcData["type"] == "adt" && calcData["textureFDID"] != null) {
+                tooltipTable += "<tr><td colspan='2'><img class='tooltip-preview' src='/casc/blp2png?filedataid=" + calcData["textureFDID"] + "'></td></tr>";
             }
 
             tooltipDesc.innerHTML = tooltipTable;
@@ -574,11 +569,6 @@ function repositionTooltip(tooltip){
 
 function hideTooltip(el){
     return;
-    if (document.getElementById("keepTooltips")){
-        if (document.getElementById("keepTooltips").checked){
-            return;
-        }
-    }
 
     if (el.children.length > 0){
         for (let i = 0; i < el.children.length; i++){
