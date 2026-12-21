@@ -13,6 +13,7 @@
 - Updated hotfix build filtering to take partial versions instead of full patches/builds (e.g. "12.1.5" works now).
 - Updated TACT key metadata.
 - Updated foreign key searching to work for unshipped but still used tables (e.g. FileData).
+- Fixed some DB2 foreign key tooltips not showing up if the FK is lowercase.
 - Fixed file tooltips being jumpy sometimes.
 - Fixed various issues with automated (model) naming.
 - Fixed model names for newer expansions not being read from gameobjectcache.wdb.

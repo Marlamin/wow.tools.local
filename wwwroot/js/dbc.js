@@ -101,13 +101,13 @@ function openFKModal(value, location, build){
                 if (key in headerjson.fks){
                     fkTableHTML += "<tr><td style='width: 300px;'>" + key + "</td>";
 
-                    if (headerjson.fks[key] == "FileData::ID"){
+                    if (headerjson.fks[key].toLowerCase() == "filedata::id"){
                         fkTableHTML += "<td><a style='padding-top: 0px; padding-bottom: 0px; cursor: pointer; border-bottom: 1px dotted;' data-bs-toggle='modal' data-bs-target='#moreInfoModal' onclick='fillModal(" + val + ")'>" + val + "</a>";
-                    } else if (headerjson.fks[key] == "SoundEntries::ID" && parseInt(build[0]) > 6){
+                    } else if (headerjson.fks[key].toLowerCase() == "soundentries::id" && parseInt(build[0]) > 6){
                         fkTableHTML += "<td><a style='padding-top: 0px; padding-bottom: 0px; cursor: pointer; border-bottom: 1px dotted;' onclick='openFKModal(" + val + ", \"SoundKit::ID\", \"" + build + "\")'>" + val + "</a>";
-                    } else if (headerjson.fks[key] == "Item::ID" && val > 0) {
+                    } else if (headerjson.fks[key].toLowerCase() == "item::id" && val > 0) {
                         fkTableHTML += "<td><a data-build='" + build + "' data-tooltip='item' data-id='" + val + "' style='padding-top: 0px; padding-bottom: 0px; cursor: pointer; border-bottom: 1px dotted;' onclick='openFKModal(" + val + ", \"" + headerjson.fks[key] + "\", \"" + build + "\")'>" + val + "</a>";
-                    } else if (headerjson.fks[key] == "Spell::ID" || headerjson.fks[key] == "SpellName::ID" && val > 0){
+                    } else if ((headerjson.fks[key].toLowerCase() == "spell::id" || headerjson.fks[key].toLowerCase() == "spellname::id") && val > 0) {
                         fkTableHTML += "<td><a data-build='" + build + "' data-tooltip='spell' data-id='" + val + "' style='padding-top: 0px; padding-bottom: 0px; cursor: pointer; border-bottom: 1px dotted;' onclick='openFKModal(" + val + ", \"" + headerjson.fks[key] + "\", \"" + build + "\")'>" + val + "</a>";
                     } else {
                         fkTableHTML += "<td><a data-build='" + build + "' data-tooltip='fk' data-id='" + val + "' data-fk='" + headerjson.fks[key] + "' style='padding-top: 0px; padding-bottom: 0px; cursor: pointer; border-bottom: 1px dotted;' onclick='openFKModal(" + val + ", \"" + headerjson.fks[key] + "\", \"" + build + "\")'>" + val + "</a>";
@@ -345,7 +345,7 @@ function columnRender(row, columnName, columnValue, tableName, build, json, fks,
     }
 
     if (fk != "") {
-        if (fk == "FileData::ID") {
+        if (fk.toLowerCase() == "filedata::id") {
             returnVar =
                 "<a style='padding-top: 0px; padding-bottom: 0px; cursor: pointer; border-bottom: 1px dotted;' data-bs-toggle='modal' data-bs-target='#moreInfoModal' data-tooltip='file' data-id='" +
                 columnValue + "' data-build= '" + build + "' onclick='fillModal(" + columnValue + ")'>" + columnValue + "</a>";
@@ -356,7 +356,7 @@ function columnRender(row, columnName, columnValue, tableName, build, json, fks,
             //        columnValue + ", \"SoundKit::ID\",\"" +
             //        build + "\")'>" + columnValue +
             //        "</a>";
-        } else if (fk == "Item::ID" && columnValue > 0) {
+        } else if (fk.toLowerCase() == "item::id" && columnValue > 0) {
             returnVar =
                 "<a style='padding-top: 0px; padding-bottom: 0px; cursor: pointer; border-bottom: 1px dotted;' data-tooltip='item' data-id='" +
                 columnValue +
