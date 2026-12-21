@@ -648,15 +648,53 @@ namespace wow.tools.local.Controllers
 
             var newFiles = Namer.GetNewFiles();
             // Remove any new files that are already in the listfile with that exact name
-            foreach (var newFile in newFiles.ToList())
-            {
-                if (Listfile.NameMap.TryGetValue(newFile.Key, out var currentName) && currentName.Equals(newFile.Value, StringComparison.Ordinal))
-                    newFiles.Remove(newFile.Key);
-            }
+            // TODO: This doesn't work, we're actually updating the current listfile with new names for certain things D:
+            //foreach (var newFile in newFiles.ToList())
+            //{
+            //    if (Listfile.NameMap.TryGetValue(newFile.Key, out var currentName) && currentName.Equals(newFile.Value, StringComparison.Ordinal))
+            //        newFiles.Remove(newFile.Key);
+            //}
 
             return string.Join('\n', newFiles.OrderBy(x => x.Key).Select(x => x.Key + ";" + x.Value));
         }
 
+        [HttpGet]
+        [Route("diffNames")]
+        public string DiffNames()
+        {
+            var FullListfile = new Dictionary<int, string>();
+            foreach (var line in Listfile.GetLines())
+            {
+                if (string.IsNullOrEmpty(line))
+                    continue;
+
+                var splitLine = line.Split(";");
+                var fdid = int.Parse(splitLine[0]);
+
+                FullListfile.Add(fdid, splitLine[1]);
+            }
+
+            foreach (var entry in Listfile.Types)
+            {
+                if (FullListfile.ContainsKey(entry.Key))
+                    continue;
+
+                if (entry.Value == "m2" || entry.Value == "wmo")
+                    FullListfile.Add(entry.Key, "models/" + entry.Key + "." + entry.Value);
+            }
+
+            var result = "";
+            foreach(var entry in FullListfile)
+            {
+                if(Listfile.NameMap.TryGetValue(entry.Key, out var currentName) && currentName.Equals(entry.Value, StringComparison.Ordinal))
+                    continue;
+
+                result += entry.Key + ";" + entry.Value + "\n";
+            }
+
+            return result;
+        }
+         
         [HttpGet]
         [Route("suggestName")]
         public string SuggestName(int id)
