@@ -1483,16 +1483,19 @@ function setOverride() {
 
     fetch("/casc/setOverride?fdid=" + fdidInput.value + "&overrideFDID=" + overrideFDIDInput.value);
     refreshOverrides();
+    loadModel(Current.type, Current.fileDataID);
 }
 
 function removeOverride(fdid) {
     fetch("/casc/removeOverride?fdid=" + fdid);
     refreshOverrides();
+    loadModel(Current.type, Current.fileDataID);
 }
 
 function clearOverrides() {
     fetch("/casc/clearOverrides");
     refreshOverrides();
+    loadModel(Current.type, Current.fileDataID);
 }
 
 function tooltipHTMLForFDID(fdid) {
