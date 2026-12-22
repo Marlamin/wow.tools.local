@@ -32,6 +32,7 @@
     <link href="/css/style.css" rel="stylesheet">
     <script type="text/javascript" src="/js/main.js?v=1645063884"></script>
     <script type="text/javascript" src="/js/anims.js?v=1658923290"></script>
+    <script type="text/javascript" src="/js/tooltips.js"></script>
 </head>
 <body>
     <nav class="navbar navbar-expand-lg" id="navbar"></nav>
@@ -118,6 +119,9 @@
                     <li class="nav-item" id="screenshotsTabItem">
                         <a class="nav-link" href="#screenshots" data-bs-toggle="tab" role="tab"><i class='fa fa-camera'></i></a>
                     </li>
+                    <li class="nav-item" id="overridesTabItem">
+                        <a class="nav-link" href="#overrides" data-bs-toggle="tab" role="tab"><i class='fa fa-copy'></i></a>
+                    </li>
                 </ul>
                 <div class="tab-content">
                     <div class="tab-pane fade show active" id="textures" role="tabpanel" aria-labelledby="textures-tab">
@@ -170,6 +174,27 @@
                         <form id='sscTextureForm'></form>
                         <form id='sscGeosetForm'></form>
                         <button id='sscFormButton' type="button" class="btn btn-primary" onclick="screenShotCombos();" data-dismiss="modal">Take Screenshot Combos</button><p>Enter comma-separated texture IDs or geoset #s in relevant fields. Include proper values for fields with just one value or they'll be set to zero. Be patient and don't change tabs: the screenshot process has to be slow or it bugs out.</p><p>This form is pre-filled with all known variants for this model but it may need adjusting/pruning, especially geoset values of 0.</p><p>&#x1F517; Values in linked fields will be combined 1:1 by list order, rather than used in varying combos. E.g.: link body & wing textures so wing and body colours always match, or link textures with geoset variants specially intended for them. Linked fields must hold the same number of values and you'll need to manually determine correct ordering.</p>
+                    </div>
+                    <div class="tab-pane fade" id="overrides" role="tabpanel" aria-labelledby="overrides-tab">
+                        <div class="container">
+                            <div class="row mb-2">
+                                <table id="overridesTable">
+
+                                </table>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-4" style="padding: 2px;">
+                                    <input class="form-control" type="text" placeholder="ID to override" id="fdidInput" name="fdidInput" />
+                                </div>
+                                <div class="col-md-4" style="padding: 2px;">
+                                    <input class="form-control" type="text" placeholder="ID to use" id="overrideFDIDInput" name="overrideFDIDInput" />
+                                </div>
+                                <div class="col-md-4" style="padding: 2px;">
+                                    <button id='setOverrideButton' type="button" class="btn btn-primary btn-sm" onclick="setOverride();">Add</button>
+                                    <button id="clearOverridesButton" type="button" class="btn btn-danger btn-sm" onclick="clearOverrides();">Clear All</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

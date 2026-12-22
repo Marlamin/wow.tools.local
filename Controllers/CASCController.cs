@@ -30,10 +30,11 @@ namespace wow.tools.local.Controllers
         private readonly DBCProvider dbcProvider = (DBCProvider)dbcProvider;
         private readonly DBDProvider dbdProvider = (DBDProvider)dbdProvider;
         private static readonly Lock moreInfoInitLock = new Lock();
+        private static Dictionary<uint, uint> fdidOverrides = new();
 
         [Route("fdid")]
         [HttpGet]
-        public ActionResult File(uint fileDataID, string filename = "", string build = "")
+        public ActionResult File(uint fileDataID, string filename = "", string build = "", int mv = 0)
         {
             if (build == "")
                 build = CASC.BuildName;
@@ -46,6 +47,33 @@ namespace wow.tools.local.Controllers
                 filename = fileDataID.ToString();
                 if (Listfile.Types.ContainsKey((int)fileDataID))
                     filename += "." + Listfile.Types[(int)fileDataID];
+            }
+
+            if(mv == 1)
+            {
+                // Local file overrides go first
+                if(System.IO.File.Exists("file_edits/" + fileDataID))
+                {
+                    var fileStream = System.IO.File.OpenRead("file_edits/" + fileDataID);
+
+                    return new FileStreamResult(fileStream, "application/octet-stream")
+                    {
+                        FileDownloadName = filename
+                    };
+                }
+
+                // FDID-based overrides
+                if (fdidOverrides.TryGetValue(fileDataID, out var overrideFDID) && CASC.FileExists(overrideFDID))
+                {
+                    var fileStream = CASC.GetFileByID(overrideFDID, build);
+                    if (fileStream != null)
+                    {
+                        return new FileStreamResult(fileStream, "application/octet-stream")
+                        {
+                            FileDownloadName = filename
+                        };
+                    }
+                }
             }
 
             var file = CASC.GetFileByID(fileDataID, build);
@@ -84,6 +112,34 @@ namespace wow.tools.local.Controllers
             }
 
             return NotFound();
+        }
+
+        [Route("getOverrides")]
+        [HttpGet]
+        public ActionResult GetOverrides()
+        {
+            return Json(fdidOverrides, WTLJsonSettings.Options);
+        }
+
+        [Route("setOverride")]
+        [HttpGet]
+        public void SetOverride(uint fdid, uint overrideFDID)
+        {
+            fdidOverrides[fdid] = overrideFDID;
+        }
+
+        [Route("removeOverride")]
+        [HttpGet]
+        public void RemoveOverride(uint fdid)
+        {
+            fdidOverrides.Remove(fdid);
+        }
+
+        [Route("clearOverrides")]
+        [HttpGet]
+        public void ClearOverrides()
+        {
+            fdidOverrides.Clear();
         }
 
         [Route("commonCHashes")]

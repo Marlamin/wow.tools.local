@@ -223,6 +223,11 @@ if (document.getElementById( 'modelControlButton' )){
     } );
 }
 
+// If overrides tab exists, request current overrides
+if (document.getElementById('overrides')) {
+    refreshOverrides();
+}
+
 try {
     if (typeof WebAssembly === "object" && typeof WebAssembly.instantiate === "function") {
         const module = new WebAssembly.Module(Uint8Array.of(0x0, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00));
@@ -1460,8 +1465,8 @@ function setModelTextures(typedArray){
 }
 
 function updateURLs(){
-    var url = "/casc/fname?filename=";
-    let urlFileId = "/casc/fdid?filedataid=";
+    var url = "/casc/fname?mv=1&filename=";
+    let urlFileId = "/casc/fdid?mv=1&filedataid=";
 
     var ptrUrl = stringToNewUTF8(url);
     var ptrUrlFileDataId = stringToNewUTF8(urlFileId);
@@ -1470,6 +1475,62 @@ function updateURLs(){
 
     _free(ptrUrl);
     _free(ptrUrlFileDataId);
+}
+
+function setOverride() {
+    var fdidInput = document.getElementById("fdidInput");
+    var overrideFDIDInput = document.getElementById("overrideFDIDInput");
+
+    fetch("/casc/setOverride?fdid=" + fdidInput.value + "&overrideFDID=" + overrideFDIDInput.value);
+    refreshOverrides();
+}
+
+function removeOverride(fdid) {
+    fetch("/casc/removeOverride?fdid=" + fdid);
+    refreshOverrides();
+}
+
+function clearOverrides() {
+    fetch("/casc/clearOverrides");
+    refreshOverrides();
+}
+
+function tooltipHTMLForFDID(fdid) {
+    return "<a style=\"padding-top: 0px; padding-bottom: 0px; cursor: pointer; border-bottom: 1px dotted; \" data-tooltip=\"file\" data-id=\"" + fdid + "\" onclick=\"fillModal(" + fdid + ")\">" + fdid + "</a>";
+}
+
+function refreshOverrides() {
+    fetch("/casc/getOverrides")
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById("overridesTable").innerHTML = "";
+            for (const fdid of Object.keys(data)) {
+                var row = document.createElement("tr");
+
+                var fdidCell = document.createElement("td");
+                fdidCell.innerHTML = tooltipHTMLForFDID(fdid);
+
+                var overrideCell = document.createElement("td");
+                overrideCell.innerHTML = tooltipHTMLForFDID(data[fdid]);
+
+                var removeButtonCell = document.createElement("td");
+                var removeButton = document.createElement("button");
+                removeButton.classList.add("btn", "btn-danger", "btn-sm");
+                removeButton.innerHTML = "Remove";
+
+                removeButton.onclick = function () {
+                    removeOverride(fdid);
+                };
+
+                removeButtonCell.appendChild(removeButton);
+
+                row.appendChild(fdidCell);
+                row.appendChild(overrideCell);
+                row.appendChild(removeButtonCell);
+
+                document.getElementById("overridesTable").appendChild(row);
+            }
+        });
 }
 
 (function() {
