@@ -1032,6 +1032,8 @@
             KeyInfo.Add(0x442241C141D6033E, (8392, "WOW-71269patch12.2.0_XPTR", ""));
             KeyInfo.Add(0x7C22F38E7A518D89, (8401, "WOW-71269patch12.2.0_XPTR", "Unknown model"));
             KeyInfo.Add(0x0121D3EC75C93301, (8402, "WOW-71269patch12.2.0_XPTR", ""));
+            KeyInfo.Add(0xDA73943F556B80D0, (8405, "WOW-71601patch12.2.0_XPTR", "Hearthstone animation (China)"));
+            KeyInfo.Add(0x932C365AF834345D, (8411, "WOW-71601patch12.2.0_XPTR", "Unknown model"));
             // ID? FDC778C58B2FE080 Golden Ashened Cataclysm mount
         }
 
