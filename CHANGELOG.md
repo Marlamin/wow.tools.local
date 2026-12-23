@@ -10,6 +10,7 @@
 - Added button to file naming page to check model name consistency (suggests 'fixed' names, more info in console).
 - Added the ability to overwrite FDIDs in the model/mapviewer.
 - Added ADT minimap preview to file tooltips for ADTs.
+- Added automatic placeholder naming for volume fog and sky scene models.
 - Updated a few places that use SpellName.db2 (removed in 12.2) to use Spell.db2 for spell names instead.
 - Updated hotfix build filtering to take partial versions instead of full patches/builds (e.g. "12.1.5" works now).
 - Updated TACT key metadata.
