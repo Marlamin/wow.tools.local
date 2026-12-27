@@ -572,10 +572,27 @@ namespace wow.tools.local.Services
 
         private static Func<KeyValuePair<int, string>, bool> MakeFilter(string search)
         {
-            if (search.StartsWith("!") && search.Length > 1)
+            if (search.StartsWith('!') && search.Length > 1)
             {
                 var sub = MakeFilter(search.Substring("!".Length));
                 return p => !sub(p);
+            }
+            else if (search.StartsWith("ids:"))
+            {
+                var ids = search.Substring("ids:".Length).Split("|");
+
+                if(ids.Length > 1)
+                {
+                    var fdids = new HashSet<int>();
+
+                    foreach(var id in ids)
+                    {
+                        if (int.TryParse(id, out _))
+                            fdids.Add(int.Parse(id));
+                    }
+
+                    return p => fdids.Contains(p.Key);
+                }
             }
             else if (search.StartsWith("type:"))
             {

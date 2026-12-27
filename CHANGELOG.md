@@ -7,10 +7,11 @@
 - Added DB2 support to file linker, after (re)linking FDIDs with DB2 refs should show the DB2s in the more info modal.
 - Added a few more sources for model to spell lookups for the manual model naming page.
 - Added lookup correctness indicators to the parent file table in the more info modal and in file tooltips.
-- Added button to file naming page to check model name consistency (suggests 'fixed' names, more info in console).
+- Added model name consistency check to naming page (suggests better names, don't submit these to the listfile as is).
 - Added the ability to overwrite FDIDs in the model/mapviewer.
 - Added ADT minimap preview to file tooltips for ADTs.
 - Added automatic placeholder naming for volume fog and sky scene models.
+- Added 'ids:' search keyword to filter files by | separated list of FileDataIDs.
 - Updated a few places that use SpellName.db2 (removed in 12.2) to use Spell.db2 for spell names instead.
 - Updated hotfix build filtering to take partial versions instead of full patches/builds (e.g. "12.1.5" works now).
 - Updated TACT key metadata.

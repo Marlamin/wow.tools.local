@@ -1078,6 +1078,7 @@ namespace wow.tools.local.Controllers
         public async Task<string> MoreInfo(int filedataid)
         {
             moreInfoInitLock.Enter();
+            var hasher = new TACTSharp.Jenkins96();
 
             CASC.EnsureCHashesLoaded();
 
@@ -1089,7 +1090,6 @@ namespace wow.tools.local.Controllers
 
             if (Listfile.LookupMap.TryGetValue(filedataid, out var lookup))
             {
-                var hasher = new TACTSharp.Jenkins96();
                 html += "<td>" + lookup.ToString("X16");
 
                 if (Listfile.NameMap.TryGetValue(filedataid, out var lookupFilename) && lookupFilename != "")
@@ -1298,7 +1298,6 @@ namespace wow.tools.local.Controllers
                     
                     if(Listfile.LookupMap.TryGetValue((int)linkedFile.fileDataID, out var linkedLookup))
                     {
-                        var hasher = new TACTSharp.Jenkins96();
                         if (Listfile.NameMap.TryGetValue((int)linkedFile.fileDataID, out var linkedLookupFilename) && !string.IsNullOrEmpty(linkedLookupFilename))
                         {
                             if (hasher.ComputeHash(linkedLookupFilename) == linkedLookup)
@@ -1381,7 +1380,6 @@ namespace wow.tools.local.Controllers
             }
 
             var linkedChildFiles = SQLiteDB.GetFilesByParent(filedataid);
-
             if (linkedChildFiles.Count > 0)
             {
                 html += "<tr><td colspan='2'><b>Files this file links to</b></td></tr>";
@@ -1394,7 +1392,6 @@ namespace wow.tools.local.Controllers
 
                     if (Listfile.LookupMap.TryGetValue((int)linkedFile.fileDataID, out var linkedLookup))
                     {
-                        var hasher = new TACTSharp.Jenkins96();
                         if (Listfile.NameMap.TryGetValue((int)linkedFile.fileDataID, out var linkedLookupFilename) && !string.IsNullOrEmpty(linkedLookupFilename))
                         {
                             if (hasher.ComputeHash(linkedLookupFilename) == linkedLookup)
