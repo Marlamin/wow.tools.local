@@ -741,7 +741,7 @@ namespace wow.tools.local.Controllers
             // If we have no better idea return current or generated name
             if (string.IsNullOrEmpty(folder) || string.IsNullOrEmpty(baseName))
             {
-                if (Listfile.NameMap.TryGetValue(id, out var currentFilename))
+                if (Listfile.NameMap.TryGetValue(id, out var currentFilename) && !string.IsNullOrEmpty(currentFilename))
                 {
                     if (string.IsNullOrEmpty(folder))
                         folder = Path.GetDirectoryName(currentFilename)!.Replace("\\", "/");
