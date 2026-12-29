@@ -1,4 +1,4 @@
-0.10.1 (xx-12-2026)
+0.10.1 (30-12-2026)
 - Added a few more conditional foreign keys for the ItemBonus table.
 - Added optional 'only' GET parameter to the "Export all DB2s as CSV" endpoint to only include those comma-separated DB2s.
 - Added doodad name prefixes for various Midnight/The Last Titan models.
@@ -7,7 +7,7 @@
 - Added DB2 support to file linker, after (re)linking FDIDs with DB2 refs should show the DB2s in the more info modal.
 - Added a few more sources for model to spell lookups for the manual model naming page.
 - Added lookup correctness indicators to the parent file table in the more info modal and in file tooltips.
-- Added model name consistency check to naming page (suggests better names, don't submit these to the listfile as is).
+- Added WIP model name consistency check to naming page (suggests better names, don't submit these to the listfile as is).
 - Added the ability to overwrite FDIDs in the model/mapviewer.
 - Added ADT minimap preview to file tooltips for ADTs.
 - Added automatic placeholder naming for volume fog and sky scene models.
